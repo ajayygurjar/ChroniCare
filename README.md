@@ -1,107 +1,117 @@
 # ChroniCare
 
-Healthcare management for patients and doctors: appointments, medical history and prescriptions.
+A healthcare portal for patients and doctors. Patients book appointments and keep their medical history;
+doctors manage their appointment requests, look at their patients' records and write prescriptions.
 
-The project has moved from a Firebase-only React app to a small service platform
-(see [docs/architecture.md](docs/architecture.md)). Today:
+It is a React single-page app backed by a Node.js + TypeScript API and PostgreSQL. All access rules are
+enforced by the API, and the database itself guards the rules that must never break.
 
-| Part | State |
+## Features
+
+**Patients**
+- Sign up and log in; the session survives page reloads without keeping a token in `localStorage`
+- Pick a doctor and request an appointment; see upcoming visits on a calendar and in a list
+- Add entries to their medical history and see the prescriptions doctors wrote on them
+- Dashboard with the next appointment, appointment stats and the latest prescriptions
+
+**Doctors**
+- Confirm, decline or complete appointment requests
+- See their own patients (anyone with a non-cancelled appointment with them) and search the list
+- Open a patient's profile and history, and write a prescription on a record
+
+Works on phones too: the sidebar becomes a bottom tab bar.
+
+## Tech stack
+
+| Part | Stack |
 |---|---|
-| `apps/web` | React app. Talks only to the core-api (no Firebase). Firebase Hosting still serves the static site. |
-| `services/core-api` | Node.js + TypeScript API: sign-up and login, appointments, medical history and prescriptions, with role-based access rules and automated tests. |
-| PostgreSQL | Runs locally in Docker (`infra/`). |
-| `services/ai-service`, `services/payment-service` | Planned (prescription OCR, payments). Folders only. |
+| [`apps/web`](apps/web) | React 19, Vite 7, Redux Toolkit, React Router 7, React Bootstrap, Axios |
+| [`services/core-api`](services/core-api) | Node.js 22, TypeScript, Express 5, Prisma 7, Zod, Pino, jose, argon2 |
+| Tests | Vitest + Supertest against a real PostgreSQL |
+| [`infra`](infra) | PostgreSQL 17 in Docker Compose |
+| CI | GitHub Actions: lint, typecheck, tests and a Docker build for the API; lint and build for the web app |
 
-The live site on Firebase Hosting is still the earlier Firebase version. Do not deploy this version of the
-web app until the API is hosted (see [apps/web/README.md](apps/web/README.md#-deployment)).
-
-## Repository layout
+## How it fits together
 
 ```
-apps/
-  web/                React 19 + Vite + Redux Toolkit frontend (its own README has the product overview)
-services/
-  core-api/           Node.js + TypeScript + Express + Prisma
-  ai-service/         planned: Python, prescription OCR
-  payment-service/    planned: Java, payments
-contracts/
-  openapi/            planned: API specs
-  events/             planned: queue message schemas
-infra/
-  docker-compose.yml  local PostgreSQL (more services are added as phases need them)
-  postgres/init/      creates one database and one role per service on first start
-  gateway/            planned: reverse proxy config
-  terraform/          planned: cloud infrastructure as code
-docs/                 architecture notes and decision records (adr/)
-.github/workflows/    one workflow per deployable, each triggered only by its own paths
+Browser ──/api──▶ Vite dev server (proxy) ──▶ core-api :4000 ──▶ PostgreSQL :5433
+          (same origin, so no CORS and the refresh cookie stays same-site)
 ```
 
-## Quick start
+More detail, including the data model and the auth flow, in [docs/architecture.md](docs/architecture.md).
+
+Some things worth a look:
+
+- **Authentication** ([ADR 0003](docs/adr/0003-authentication.md)): argon2id password hashes, 15-minute
+  RS256 access tokens kept in memory, and a rotating `httpOnly` refresh cookie with replay detection.
+- **Authorization on the server:** a patient can read only their own data; a doctor can read only the
+  patients who booked them. The rules are covered by integration tests.
+- **The database enforces the rules that matter** ([ADR 0002](docs/adr/0002-postgresql.md)): a partial
+  unique index makes double booking impossible, and `citext` makes emails case-insensitive.
+- **Tests run against a real PostgreSQL**, in a separate test database, locally and in CI.
+
+## Run it locally
 
 You need Node.js 22.18 or newer and Docker.
 
 ```bash
-# 1. Database (PostgreSQL 17 on localhost:5433; 5432 is left free for any Postgres you already run)
+# 1. Database (PostgreSQL 17 on localhost:5433)
 docker compose -f infra/docker-compose.yml up -d
 
-# 2. Core API
+# 2. API (http://localhost:4000)
 cd services/core-api
 cp .env.example .env
 npm install
 npm run db:generate      # generates the Prisma client
-npm run db:deploy        # applies the migrations to core_db
-npm run db:seed          # optional: demo accounts with sample data (demo.patient@example.com / Demo-password-1)
-npm run dev              # http://localhost:4000 (health: /health and /ready)
-npm test                 # runs against core_db_test, never against development data
+npm run db:deploy        # applies the migrations
+npm run db:seed          # optional: demo accounts and sample data
+npm run dev
 
-# 3. Web app (separate terminal). No .env needed: Vite forwards /api to the API on port 4000.
+# 3. Web app, in a second terminal (http://localhost:5173)
 cd apps/web
 npm install
-npm run dev              # open the address it prints (5173, or the next free port)
+npm run dev              # forwards /api to the API on port 4000
 ```
 
-Sign up in the web app as a patient, and as a doctor in a second browser profile or after logging out. Or
-load the demo data (`npm run db:seed`) and sign in with `demo.patient@example.com` or
-`demo.doctor@example.com`, password `Demo-password-1`.
+Demo accounts (after `npm run db:seed`), password `Demo-password-1` for all of them:
 
-Stop the database with `docker compose -f infra/docker-compose.yml down`.
-Add `-v` to also delete its data and re-run the init script.
-
-## API keys, URLs and secrets
-
-Keep them in environment files, never in source. Each folder has a committed `.env.example` template;
-the real `.env` next to it is git-ignored (`.env`, `.env.*` and everything except `*.example`).
-
-| Value | Where it lives | Template |
-|---|---|---|
-| Web app settings (all optional: where to forward `/api` in development) | `apps/web/.env` | `apps/web/.env.example` |
-| core-api settings (database URL, port, log level, token and cookie settings) | `services/core-api/.env` | `services/core-api/.env.example` |
-| JWT signing key (`JWT_PRIVATE_KEY`, required in production; `npm run keys:generate` makes one) | host environment or secret manager | `services/core-api/.env.example` |
-| Local Postgres passwords (optional overrides) | `infra/.env` | `infra/.env.example` |
-| Firebase deploy credential for CI | GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_CHRONICARE_FFD95` | n/a |
-
-When a new key is needed (OCR provider, payment provider, LLM API, ...):
-
-1. Put it in the `.env` of the service that uses it, and add a line with an empty value to that
-   service's `.env.example`.
-2. Read it through that service's config module (core-api: `src/config/env.ts`, which validates it at
-   startup and refuses to boot without it), not with `process.env` scattered around the code.
-3. In production and CI, set it as a host environment variable or a GitHub Actions secret.
-
-Anything prefixed `VITE_` is compiled into the browser bundle and visible to every visitor, so `apps/web`
-may only hold public settings. The web app no longer needs any key at all. Real secrets, such as the
-JWT signing key, payment keys and LLM API keys, belong in a backend service only.
-
-## Ports
-
-| Service | Port |
+| Role | Email |
 |---|---|
-| web (Vite) | 5173, or the next free port (it prints the address) |
-| core-api | 4000 |
-| PostgreSQL | 5433 (loopback only) |
+| Patient | `demo.patient@example.com` |
+| Doctor | `demo.doctor@example.com` |
 
-## Conventions
+`vikram.joshi@example.com` (patient) and `meera.iyer@example.com` (doctor) exist too.
 
-- Each service owns its data and its tooling (npm, uv, Maven); there is no shared build step.
-- Local credentials in `.env.example` files and `docker-compose.yml` are for development only.
-- Commit messages are plain sentences in the imperative mood.
+Run the API tests with `npm test` in `services/core-api`. They use their own database (`core_db_test`) and
+never touch the development data. Stop the database with `docker compose -f infra/docker-compose.yml down`
+(add `-v` to delete its data).
+
+## Repository layout
+
+```
+apps/web/            React frontend (its README covers structure and scripts)
+services/core-api/   API: routes, Prisma schema and migrations, tests, Dockerfile
+infra/               docker-compose.yml for PostgreSQL, and its first-start init script
+docs/                architecture notes and decision records (adr/)
+.github/workflows/   CI for the API and the web app
+```
+
+## Configuration and secrets
+
+Each part has a committed `.env.example`; the real `.env` next to it is git-ignored. The defaults work for
+local development, so only `services/core-api/.env` has to exist.
+
+| Value | Where it lives |
+|---|---|
+| API settings: database URL, port, log level, token and cookie settings | `services/core-api/.env` |
+| JWT signing key (`JWT_PRIVATE_KEY`, required in production; `npm run keys:generate` makes one) | host environment or a secret manager |
+| Where the web dev server forwards `/api` (optional) | `apps/web/.env` |
+| Local Postgres passwords (optional overrides) | `infra/.env` |
+
+Anything prefixed `VITE_` is compiled into the browser bundle, so the web app holds no secrets at all.
+
+## History
+
+ChroniCare started in 2025 as a React app talking straight to Firebase, with its access rules in the
+browser. In 2026 it got a new UI and its own API and database. The Firebase version is kept as the tag
+[`v1-firebase`](../../tree/v1-firebase).
