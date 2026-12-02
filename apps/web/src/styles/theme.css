@@ -597,6 +597,7 @@ a.cc-li:hover .cc-li-title { color: var(--cc-action); }
 .cc-rec-date span { font-size: 0.75rem; color: var(--cc-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .cc-rec-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .cc-rec-head h3 { margin: 0; }
+.cc-rec-actions { display: flex; gap: 6px; flex: none; }
 .cc-rec-notes { margin: 4px 0 0; color: var(--cc-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cc-rxbox {
   background: var(--cc-action-t);

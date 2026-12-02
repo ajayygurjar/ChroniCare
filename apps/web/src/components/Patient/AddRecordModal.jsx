@@ -1,5 +1,6 @@
 import { Modal, Form, Button, Alert } from "react-bootstrap";
 
+// The record form, for adding a record and for correcting one (pass title and submitLabel).
 const AddRecordModal = ({
   show,
   onHide,
@@ -8,11 +9,13 @@ const AddRecordModal = ({
   handleSubmit,
   saving,
   error,
+  title = "Add record",
+  submitLabel = "Save record",
 }) => (
   <Modal show={show} onHide={onHide} centered>
     <Modal.Header closeButton>
       <Modal.Title as="h2" style={{ fontSize: "1.3125rem" }}>
-        Add record
+        {title}
       </Modal.Title>
     </Modal.Header>
     <Form onSubmit={handleSubmit}>
@@ -47,7 +50,7 @@ const AddRecordModal = ({
           Cancel
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Save record"}
+          {saving ? "Saving…" : submitLabel}
         </Button>
       </Modal.Footer>
     </Form>

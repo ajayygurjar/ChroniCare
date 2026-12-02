@@ -14,7 +14,8 @@ enforced by the API, and the database itself guards the rules that must never br
 - Sign up and log in; the session survives page reloads without keeping a token in `localStorage`
 - Pick a doctor and request an appointment; see upcoming visits on a calendar and in a list
 - Cancel a visit up until it starts, which frees the time for other patients
-- Add entries to their medical history and see the prescriptions doctors wrote on them
+- Add entries to their medical history and see the prescriptions doctors wrote on them; correct or delete
+  an entry until a doctor has prescribed on it
 - Dashboard with the next appointment, appointment stats and the latest prescriptions
 
 **Doctors**
@@ -23,6 +24,7 @@ enforced by the API, and the database itself guards the rules that must never br
 - Open a patient's profile and history, and write a prescription on a record
 
 **Everyone**
+- Keep their details up to date on a profile page
 - Reset a forgotten password with a one-time link sent by email
 
 Works on phones too: the sidebar becomes a bottom tab bar.

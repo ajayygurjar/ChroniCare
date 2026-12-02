@@ -1,9 +1,10 @@
 import { Button } from 'react-bootstrap';
-import { LuPill, LuHourglass } from 'react-icons/lu';
+import { LuPill, LuHourglass, LuPencil, LuTrash2 } from 'react-icons/lu';
 
 // One medical-history entry. Pass onAddPrescription (doctor view) to offer the action
-// when the record has no prescription yet.
-const RecordCard = ({ record, onAddPrescription }) => {
+// when the record has no prescription yet. Pass onEdit and onDelete (patient view) to let
+// the patient change the record; the API allows that only until a doctor prescribes on it.
+const RecordCard = ({ record, onAddPrescription, onEdit, onDelete }) => {
   const date = record.date ? new Date(record.date) : null;
   const rx = record.prescription;
   const dosing = rx ? [rx.time, rx.meal].filter(Boolean).join(' · ') : '';
@@ -21,6 +22,20 @@ const RecordCard = ({ record, onAddPrescription }) => {
         <div className="cc-rec-head">
           <h3>{record.diagnosis}</h3>
           {rx && <span className="cc-chip">Prescription</span>}
+          {!rx && (onEdit || onDelete) && (
+            <div className="cc-rec-actions">
+              {onEdit && (
+                <Button size="sm" variant="ghost" onClick={() => onEdit(record)} aria-label={`Edit ${record.diagnosis}`}>
+                  <LuPencil aria-hidden="true" /> Edit
+                </Button>
+              )}
+              {onDelete && (
+                <Button size="sm" variant="ghost-danger" onClick={() => onDelete(record)} aria-label={`Delete ${record.diagnosis}`}>
+                  <LuTrash2 aria-hidden="true" /> Delete
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         {record.notes && <p className="cc-rec-notes">{record.notes}</p>}
 
