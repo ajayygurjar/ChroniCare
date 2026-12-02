@@ -23,10 +23,17 @@ const schema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   // Send the refresh cookie over HTTPS only. Defaults to true in production, false otherwise.
   COOKIE_SECURE: z.stringbool().optional(),
-  // Failed-login protection: attempts per IP per 15 minutes on /api/auth/login and /signup.
+  // Brute-force protection: attempts per IP per 15 minutes on login, sign-up and password reset.
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
   // How many reverse proxies (nginx, a load balancer) sit in front of the API. Needed for correct client IPs.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+
+  // Where the web app lives. Password reset emails link to APP_URL/reset-password.
+  APP_URL: z.url({ message: 'must be a URL, e.g. https://chronicare.example' }).default('http://localhost:5173'),
+  // Outgoing email, e.g. smtps://user:password@smtp.example.com:465. Without it, emails are not sent:
+  // in development they are printed to the log instead, so the reset flow can still be tried.
+  SMTP_URL: z.url({ message: 'must be a URL, e.g. smtps://user:password@smtp.example.com:465' }).optional(),
+  MAIL_FROM: z.string().min(1).default('ChroniCare <no-reply@chronicare.example>'),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -65,6 +72,8 @@ export interface AppConfig {
   cookieSecure: boolean;
   authRateLimitMax: number;
   trustProxy: number;
+  /** The web app's origin, without a trailing slash. */
+  appUrl: string;
 }
 
 export function buildConfig(env: Env): AppConfig {
@@ -74,5 +83,6 @@ export function buildConfig(env: Env): AppConfig {
     cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
     authRateLimitMax: env.AUTH_RATE_LIMIT_MAX,
     trustProxy: env.TRUST_PROXY,
+    appUrl: env.APP_URL.replace(/\/+$/, ''),
   };
 }

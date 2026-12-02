@@ -8,7 +8,8 @@ import { HttpError } from '../../middleware/errors.js';
 import { parse } from '../../middleware/validate.js';
 import { userDto, withProfiles } from '../dto.js';
 import type { ModuleDeps } from '../types.js';
-import { endSession, rotateSession, startSession } from './sessions.js';
+import { requestPasswordReset, resetPassword } from './password-reset.js';
+import { clearRefreshCookie, endSession, rotateSession, startSession } from './sessions.js';
 
 const name = z.string().trim().min(1, 'is required').max(80);
 const email = z.string().trim().toLowerCase().pipe(z.email({ message: 'must be a valid email address' }));
@@ -47,6 +48,9 @@ const loginSchema = z.object({
   // The role picked on the login screen. A mismatch is reported instead of silently signing in as the other role.
   expectedRole: z.enum(['patient', 'doctor']).optional(),
 });
+
+const forgotPasswordSchema = z.object({ email });
+const resetPasswordSchema = z.object({ token: z.string().min(1, 'is required').max(200), password });
 
 export function authRouter(deps: ModuleDeps): Router {
   const { prisma, tokens, config } = deps;
@@ -121,6 +125,20 @@ export function authRouter(deps: ModuleDeps): Router {
 
   router.post('/logout', async (req, res) => {
     await endSession(deps, req, res);
+    res.status(204).end();
+  });
+
+  // Same answer whether or not the email has an account (see password-reset.ts).
+  router.post('/forgot-password', attemptLimiter, async (req, res) => {
+    const input = parse(forgotPasswordSchema, req.body);
+    await requestPasswordReset(deps, req, input.email);
+    res.status(202).json({ message: 'If an account exists for that email, a link to reset the password is on its way.' });
+  });
+
+  router.post('/reset-password', attemptLimiter, async (req, res) => {
+    const input = parse(resetPasswordSchema, req.body);
+    await resetPassword(deps, input.token, input.password);
+    clearRefreshCookie(res, config); // every session of this account just ended
     res.status(204).end();
   });
 

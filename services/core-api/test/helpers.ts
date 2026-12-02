@@ -2,6 +2,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { loadEnv, type AppConfig } from '../src/config/env.js';
 import { createLogger } from '../src/lib/logger.js';
+import type { MailMessage, Mailer } from '../src/lib/mailer.js';
 import { createPrisma, type PrismaClient } from '../src/lib/prisma.js';
 import { createTokenService } from '../src/lib/tokens.js';
 
@@ -12,7 +13,7 @@ export function createTestPrisma(): PrismaClient {
 // Empties every table (and only the test database: loadEnv refuses anything else).
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
-    `TRUNCATE TABLE refresh_tokens, prescription_items, prescriptions, medical_history,
+    `TRUNCATE TABLE password_reset_tokens, refresh_tokens, prescription_items, prescriptions, medical_history,
        appointments, patient_profiles, doctor_profiles, users RESTART IDENTITY CASCADE`,
   );
 }
@@ -34,14 +35,28 @@ export const testConfig: AppConfig = {
   cookieSecure: false,
   authRateLimitMax: 1000, // effectively off; the rate-limit test lowers it
   trustProxy: 0,
+  appUrl: 'http://localhost:5173',
 };
+
+/** A mailer that keeps what it would have sent, so tests can read the emails. */
+export function fakeMailer(): Mailer & { sent: MailMessage[] } {
+  const sent: MailMessage[] = [];
+  return {
+    sent,
+    send: (message) => {
+      sent.push(message);
+      return Promise.resolve();
+    },
+  };
+}
 
 // A fully wired app. `prisma` may be a fake for tests that never reach the database.
 export async function buildApp(prisma: unknown, overrides: { config?: Partial<AppConfig>; ttlSeconds?: number } = {}) {
   const config = { ...testConfig, ...overrides.config };
   const tokens = await createTokenService({ ttlSeconds: overrides.ttlSeconds ?? config.accessTokenTtlSeconds });
-  const app = createApp({ prisma: prisma as PrismaClient, logger, tokens, config });
-  return { app, tokens, config };
+  const mailer = fakeMailer();
+  const app = createApp({ prisma: prisma as PrismaClient, logger, tokens, config, mailer });
+  return { app, tokens, config, mailer };
 }
 
 // ---- building blocks for API tests ----

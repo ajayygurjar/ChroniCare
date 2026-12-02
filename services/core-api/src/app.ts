@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { AppConfig } from './config/env.js';
 import type { Logger } from './lib/logger.js';
+import type { Mailer } from './lib/mailer.js';
 import type { PrismaClient } from './lib/prisma.js';
 import { genReqId } from './lib/request-id.js';
 import type { TokenService } from './lib/tokens.js';
@@ -20,11 +21,12 @@ export interface AppDeps {
   logger: Logger;
   tokens: TokenService;
   config: AppConfig;
+  mailer: Mailer;
 }
 
 // The app is built from its dependencies (no globals), so tests can pass their own.
 export function createApp(deps: AppDeps): express.Express {
-  const { prisma, logger, tokens, config } = deps;
+  const { prisma, logger, tokens, config, mailer } = deps;
   const app = express();
 
   // Behind a reverse proxy or load balancer, trust its X-Forwarded-* headers so client IPs (rate limits, logs) are right.
@@ -53,7 +55,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.set('Cache-Control', 'public, max-age=300').json(await tokens.jwks());
   });
 
-  const modules = { prisma, tokens, config };
+  const modules = { prisma, tokens, config, mailer };
   const api = Router();
   // Medical data and login state: never let a browser or proxy keep a copy.
   api.use((_req, res, next) => {
