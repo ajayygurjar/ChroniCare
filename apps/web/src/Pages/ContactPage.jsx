@@ -4,7 +4,8 @@ import { useSelector } from 'react-redux';
 import { LuMail, LuPhone, LuMapPin, LuClock, LuSend, LuTriangleAlert } from 'react-icons/lu';
 import PageHeader from '../components/Common/PageHeader';
 
-const SUPPORT_EMAIL = 'support@chronicare.com';
+// Demo project: a reserved .example address, so no real mailbox receives these messages.
+const SUPPORT_EMAIL = 'support@chronicare.example';
 
 const ContactPage = () => {
   const { token } = useSelector((state) => state.auth);
@@ -58,7 +59,6 @@ const ContactPage = () => {
                 <option>General Inquiry</option>
                 <option>Technical Support</option>
                 <option>Appointment Help</option>
-                <option>Billing</option>
                 <option>Feedback</option>
                 <option>Other</option>
               </Form.Select>
@@ -94,7 +94,7 @@ const ContactPage = () => {
               </li>
               <li className="cc-li">
                 <LuPhone className="cc-chev" aria-hidden="true" />
-                <a href="tel:+1234567890">+1 (234) 567-8900</a>
+                <a href="tel:+15550100100">+1 (555) 010-0100</a>
               </li>
               <li className="cc-li">
                 <LuMapPin className="cc-chev" aria-hidden="true" />
