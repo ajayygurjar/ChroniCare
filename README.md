@@ -45,9 +45,9 @@ The pictures use the demo data from `npm run db:seed`.
 |---|---|
 | [`apps/web`](apps/web) | React 19, Vite 7, Redux Toolkit, React Router 7, React Bootstrap, Axios |
 | [`services/core-api`](services/core-api) | Node.js 22, TypeScript, Express 5, Prisma 7, Zod, Pino, jose, argon2 |
-| Tests | Vitest + Supertest against a real PostgreSQL |
+| Tests | Vitest + Supertest against a real PostgreSQL for the API; Playwright in a real browser for the whole app ([`e2e`](e2e)) |
 | [`infra`](infra) | PostgreSQL 17 in Docker Compose |
-| CI | GitHub Actions: lint, typecheck, tests and a Docker build for the API; lint and build for the web app |
+| CI | GitHub Actions: lint, typecheck, tests and a Docker build for the API; lint and build for the web app; the browser tests |
 
 ## How it fits together
 
@@ -68,6 +68,8 @@ Some things worth a look:
 - **The database enforces the rules that matter** ([ADR 0002](docs/adr/0002-postgresql.md)): a partial
   unique index makes double booking impossible, and `citext` makes emails case-insensitive.
 - **Tests run against a real PostgreSQL**, in a separate test database, locally and in CI.
+- **Browser tests walk through what people actually do**: sign up, reset a password from the email (caught
+  by a fake mail server), book and cancel a visit, correct a record, confirm a request, prescribe.
 
 ## Run it locally
 
@@ -105,7 +107,8 @@ No mail server is needed locally: without `SMTP_URL`, the API prints password re
 the reset link can be opened from there.
 
 Run the API tests with `npm test` in `services/core-api`. They use their own database (`core_db_test`) and
-never touch the development data. Stop the database with `docker compose -f infra/docker-compose.yml down`
+never touch the development data. The browser tests have their own setup, described in
+[e2e/README.md](e2e/README.md). Stop the database with `docker compose -f infra/docker-compose.yml down`
 (add `-v` to delete its data).
 
 ## Repository layout
@@ -113,9 +116,10 @@ never touch the development data. Stop the database with `docker compose -f infr
 ```
 apps/web/            React frontend (its README covers structure and scripts)
 services/core-api/   API: routes, Prisma schema and migrations, tests, Dockerfile
+e2e/                 Playwright browser tests for the whole app
 infra/               docker-compose.yml for PostgreSQL, and its first-start init script
 docs/                architecture notes and decision records (adr/)
-.github/workflows/   CI for the API and the web app
+.github/workflows/   CI for the API, the web app and the browser tests
 ```
 
 ## Configuration and secrets
