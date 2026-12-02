@@ -5,13 +5,15 @@ import Sidebar from "./SideBar";
 import TabBar from "./TabBar";
 import { useProfile } from "../../hooks/useProfile";
 
+const FULL_PAGE = ["/auth", "/forgot-password", "/reset-password"];
+
 const RootLayout = () => {
   const { token, role } = useSelector((state) => state.auth);
   const { pathname } = useLocation();
   const { profile } = useProfile();
 
-  // The auth screen is a full-page split layout with its own logo.
-  if (pathname === "/auth") return <Outlet />;
+  // The auth screens are full-page split layouts with their own logo.
+  if (FULL_PAGE.includes(pathname)) return <Outlet />;
 
   const signedIn = !!token;
 

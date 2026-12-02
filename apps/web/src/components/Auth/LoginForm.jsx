@@ -1,6 +1,6 @@
 import { Form, Button, Spinner, Alert } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginWithRole } from "../../store/authSlice";
 import { useState } from "react";
 import RoleToggle from "./RoleToggle";
@@ -79,6 +79,9 @@ const LoginForm = ({ onSwitch }) => {
         onChange={handleChange}
         required
       />
+      <div className="text-end" style={{ marginTop: -8, fontSize: 14 }}>
+        <Link to="/forgot-password" className="fw-semibold text-decoration-none">Forgot password?</Link>
+      </div>
 
       <div className="d-grid mt-4">
         <Button size="lg" type="submit" disabled={isLoading}>

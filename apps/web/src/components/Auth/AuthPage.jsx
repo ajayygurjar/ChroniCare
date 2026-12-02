@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { LuActivity, LuCheck } from "react-icons/lu";
+import AuthShell from "./AuthShell";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
 
@@ -34,38 +34,13 @@ const AuthPage = () => {
   const copy = COPY[mode];
 
   return (
-    <div className="cc-split">
-      <aside className="cc-pane">
-        <Link to="/" className="cc-logo">
-          <span className="cc-mark" aria-hidden="true">
-            <LuActivity />
-          </span>
-          ChroniCare
-        </Link>
-        <div>
-          <h1>{copy.title}</h1>
-          <ul>
-            {copy.points.map((point) => (
-              <li key={point}>
-                <LuCheck aria-hidden="true" />
-                {point}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <small style={{ opacity: 0.7 }}>© ChroniCare</small>
-      </aside>
-
-      <section className="cc-form-side">
-        <div className="cc-form-box">
-          {mode === "login" ? (
-            <LoginForm onSwitch={() => setMode("signup")} />
-          ) : (
-            <SignupForm onSwitch={() => setMode("login")} />
-          )}
-        </div>
-      </section>
-    </div>
+    <AuthShell title={copy.title} points={copy.points}>
+      {mode === "login" ? (
+        <LoginForm onSwitch={() => setMode("signup")} />
+      ) : (
+        <SignupForm onSwitch={() => setMode("login")} />
+      )}
+    </AuthShell>
   );
 };
 

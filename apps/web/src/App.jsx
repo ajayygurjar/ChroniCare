@@ -10,6 +10,8 @@ import ContactPage from "./Pages/ContactPage";
 //lazy loading
 const HomePage = React.lazy(() => import("./components/Home/HomePage"));
 const AuthPage = React.lazy(() => import("./components/Auth/AuthPage"));
+const ForgotPasswordPage = React.lazy(() => import("./components/Auth/ForgotPasswordPage"));
+const ResetPasswordPage = React.lazy(() => import("./components/Auth/ResetPasswordPage"));
 const Dashboard = React.lazy(() => import("./Pages/Dashboard"));
 const PatientHistory = React.lazy(() =>
   import("./components/Patient/PatientHistory")
@@ -32,6 +34,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "auth", element: <AuthPage /> },
+      { path: "forgot-password", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
       { path: "contact", element: <ContactPage /> },
 
       // Signed-in users only.
