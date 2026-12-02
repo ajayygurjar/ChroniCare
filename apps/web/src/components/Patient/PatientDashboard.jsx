@@ -140,7 +140,12 @@ const PatientDashboard = () => {
           )}
         </div>
 
-        <ProfileCard title="Your details" profileData={profile} fields={profileFields} />
+        <ProfileCard
+          title="Your details"
+          profileData={profile}
+          fields={profileFields}
+          action={<Link to="/profile" className="cc-link">Edit</Link>}
+        />
       </div>
     </>
   );

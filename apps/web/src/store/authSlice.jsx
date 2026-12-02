@@ -113,6 +113,10 @@ const authSlice = createSlice({
     sessionRefreshed(state, action) {
       Object.assign(state, sessionFrom(action.payload));
     },
+    // The profile page saved new details; payload is the user as the API returned it.
+    profileUpdated(state, action) {
+      state.profile = action.payload;
+    },
   },
   extraReducers: (builder) => {
     const signedIn = (state, action) => {
@@ -147,5 +151,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, sessionRefreshed } = authSlice.actions;
+export const { logout, sessionRefreshed, profileUpdated } = authSlice.actions;
 export default authSlice.reducer;

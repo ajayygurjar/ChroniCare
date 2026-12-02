@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { navItems } from "./navItems";
 import Avatar from "../Common/Avatar";
 import { displayName } from "../../utils/format";
@@ -23,7 +23,7 @@ const Sidebar = ({ role, profile }) => {
 
       <div className="cc-spacer" />
 
-      <div className="cc-me">
+      <Link to="/profile" className="cc-me" title="Your profile">
         <Avatar name={name || role} />
         <div style={{ minWidth: 0 }}>
           <b>{name || "Loading…"}</b>
@@ -33,7 +33,7 @@ const Sidebar = ({ role, profile }) => {
               : "Patient"}
           </small>
         </div>
-      </div>
+      </Link>
     </aside>
   );
 };

@@ -13,6 +13,7 @@ const AuthPage = React.lazy(() => import("./components/Auth/AuthPage"));
 const ForgotPasswordPage = React.lazy(() => import("./components/Auth/ForgotPasswordPage"));
 const ResetPasswordPage = React.lazy(() => import("./components/Auth/ResetPasswordPage"));
 const Dashboard = React.lazy(() => import("./Pages/Dashboard"));
+const ProfilePage = React.lazy(() => import("./Pages/ProfilePage"));
 const PatientHistory = React.lazy(() =>
   import("./components/Patient/PatientHistory")
 );
@@ -44,6 +45,7 @@ const router = createBrowserRouter([
         children: [
           { path: "dashboard", element: <Dashboard /> },
           { path: "appointments", element: <AppointmentPage /> },
+          { path: "profile", element: <ProfilePage /> },
         ],
       },
       {

@@ -283,6 +283,8 @@ h3, .h3 { font-size: 1.0625rem; }
   line-height: 1.25;
   min-width: 0;
 }
+a.cc-me { color: inherit; text-decoration: none; }
+a.cc-me:hover { background: var(--cc-tint); }
 .cc-me b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-me small { display: block; color: var(--cc-muted); }
 .cc-main { padding: 28px 32px 48px; min-width: 0; }

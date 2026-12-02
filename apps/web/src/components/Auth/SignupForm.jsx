@@ -8,6 +8,7 @@ import RoleToggle from "./RoleToggle";
 import PasswordField from "./PasswordField";
 import { useFormValidation } from "../../hooks/useFormValidation";
 import { toLocalISODate } from "../../utils/format";
+import { aboutYouRules, addressAndWorkRules } from "../../utils/profileRules";
 
 const initialState = {
   firstName: "",
@@ -23,32 +24,8 @@ const initialState = {
   experience: "",
 };
 
-const aboutYouRules = {
-  firstName: { required: true, message: "Enter your first name" },
-  lastName: { required: true, message: "Enter your last name" },
-  gender: { required: true, message: "Select a gender" },
-  dateOfBirth: {
-    required: true,
-    message: "Enter your date of birth",
-    custom: (v) => {
-      if (v > toLocalISODate()) return "Date of birth cannot be in the future";
-      if (Number(v.slice(0, 4)) < new Date().getFullYear() - 120) return "Enter a valid date of birth";
-      return "";
-    },
-  },
-  phone: { required: true, message: "Enter your phone number" },
-};
-
 const accountRules = (role) => ({
-  address: { required: true, message: "Enter your address" },
-  ...(role === "doctor" && {
-    speciality: { required: true, message: "Enter your speciality" },
-    experience: {
-      required: true,
-      message: "Enter your years of experience",
-      custom: (v) => (Number(v) >= 0 ? "" : "Enter a valid number of years"),
-    },
-  }),
+  ...addressAndWorkRules(role),
   email: {
     required: true,
     message: "Enter a valid email address",

@@ -1,7 +1,7 @@
 import { Dropdown } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { LuActivity, LuLogOut } from "react-icons/lu";
+import { LuActivity, LuLogOut, LuUserRound } from "react-icons/lu";
 import { logoutUser } from "../../store/authSlice";
 import Avatar from "../Common/Avatar";
 import { displayName } from "../../utils/format";
@@ -39,6 +39,10 @@ const Header = ({ profile }) => {
             <Dropdown.Header style={{ textTransform: "capitalize" }}>
               Signed in as {role}
             </Dropdown.Header>
+            <Dropdown.Item as={Link} to="/profile">
+              <LuUserRound className="me-2" aria-hidden="true" />
+              Your profile
+            </Dropdown.Item>
             <Dropdown.Item as="button" onClick={handleLogout}>
               <LuLogOut className="me-2" aria-hidden="true" />
               Log out
