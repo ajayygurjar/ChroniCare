@@ -1,6 +1,6 @@
 # 0003: Authentication with short-lived access tokens and a rotating refresh cookie
 
-Status: accepted, 2026-10-11
+Status: accepted, 2026-10-11 (password reset added 2026-12-02)
 
 ## Context
 
@@ -25,7 +25,10 @@ asked for. Authorization has to happen on a server.
   reads only patients they have a non-cancelled appointment with.
 - **One origin:** the browser calls `/api` on its own origin (Vite proxy in development, a reverse proxy
   in production), so there is no CORS and the cookie is a plain same-site cookie.
-- Login and sign-up are rate limited per IP.
+- **Password reset** is a one-time link sent by email. Only the SHA-256 hash of its token is stored, it
+  expires after 30 minutes, and asking again replaces the older link. The request is answered the same way
+  whether or not the email has an account. Saving a new password ends every session of that user.
+- Login, sign-up and password reset are rate limited per IP.
 
 ## Consequences
 
@@ -34,9 +37,9 @@ asked for. Authorization has to happen on a server.
 - `SameSite=Lax` plus bearer headers on every other request means the API is not exposed to CSRF.
 - The rate limiter keeps its counters in memory, so it is per process. Running more than one API instance
   needs a shared store such as Redis.
-- Expired refresh-token rows are not purged yet; a scheduled cleanup should be added.
+- Expired refresh-token and password-reset rows are not purged yet; a scheduled cleanup should be added.
+- Password reset is only as safe as the user's mailbox, which is why links are short-lived and single use.
 - Anyone can sign up as a doctor. Verifying doctors is a product decision for later; the access rules
   above already limit what an unverified doctor can see to patients who chose them.
 - Passwords from the Firebase version cannot be moved: Firebase's hashes are not verifiable here. Existing
-  users have to sign up again (or reset their password once that flow exists).
-- There is no "forgot password" yet.
+  users have to sign up again.

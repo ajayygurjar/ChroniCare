@@ -53,6 +53,12 @@ in memory, plus a refresh token in an `httpOnly` cookie. Every refresh rotates t
 old one ends all of that user's sessions. Full reasoning in
 [adr/0003-authentication.md](adr/0003-authentication.md).
 
+A forgotten password is reset through an emailed link. The API stores only a SHA-256 hash of the link's
+token; the link works once, expires after 30 minutes, and asking again replaces the older link. The answer
+to "send me a link" is the same whether or not the email has an account. Saving the new password ends all
+of the user's sessions. Emails go out over SMTP (`SMTP_URL`); in development without a mail server they are
+printed to the API log instead.
+
 ### Conventions
 
 - **One error shape:** `{ "error": { "code", "message", "requestId" } }`; validation errors add `details`.
@@ -70,6 +76,7 @@ old one ends all of that user's sessions. Full reasoning in
 | `medical_history` | A patient's records: diagnosis, notes, date |
 | `prescriptions`, `prescription_items` | A doctor's prescription on one record, and its medicines |
 | `refresh_tokens` | SHA-256 hashes of login sessions, never the tokens themselves |
+| `password_reset_tokens` | SHA-256 hashes of password reset links, with their expiry |
 
 The database enforces the rules that must hold no matter what code runs against it: a partial unique index
 prevents double booking, foreign keys stop a patient with records from being deleted, and a record has at
@@ -81,8 +88,8 @@ Migrations are versioned SQL in `services/core-api/prisma/migrations`, applied w
 
 - Not deployed yet. The intended setup is one reverse proxy serving the built web app and forwarding
   `/api` to core-api, with migrations run as a separate step before the API starts.
-- No "forgot password" flow, and anyone can sign up as a doctor (doctors are not verified).
-- Expired refresh-token rows are not cleaned up yet.
+- Anyone can sign up as a doctor (doctors are not verified).
+- Expired refresh-token and password-reset rows are not cleaned up yet.
 - The login rate limiter keeps its counts in memory, which is fine for a single API instance.
 
 Decisions are recorded in [adr/](adr/).

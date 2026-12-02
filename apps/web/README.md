@@ -43,7 +43,7 @@ src/
   Pages/               Dashboard (picks the patient or doctor dashboard) and Contact
   components/
     Appointments/      appointment page, calendar, list and the booking modal
-    Auth/              login and sign-up
+    Auth/              login, sign-up, forgot and reset password
     Common/            shared cards, avatar, status chip, empty state, spinner, route guard
     Doctor/            doctor dashboard, patient list, single patient view and prescription modal
     Home/              public landing page

@@ -28,8 +28,8 @@ Operational endpoints (not under `/api`):
 | `GET /ready` | Readiness: the database answers. `503` when it does not. |
 | `GET /.well-known/jwks.json` | Public key that verifies access tokens, so they can be checked without the private key. |
 
-Application endpoints, all under `/api`. Everything except sign-up, login, refresh and logout needs
-`Authorization: Bearer <access token>`.
+Application endpoints, all under `/api`. Everything except sign-up, login, refresh, logout and password
+reset needs `Authorization: Bearer <access token>`.
 
 | Endpoint | Who | What |
 |---|---|---|
@@ -37,6 +37,8 @@ Application endpoints, all under `/api`. Everything except sign-up, login, refre
 | `POST /auth/login` | anyone | Sign in. Optional `expectedRole` reports a role mismatch. |
 | `POST /auth/refresh` | cookie | Trade the refresh cookie for a new access token (rotates the cookie). |
 | `POST /auth/logout` | cookie | End the session. |
+| `POST /auth/forgot-password` | anyone | Email a password reset link. Always `202`, so it does not reveal which emails have accounts. |
+| `POST /auth/reset-password` | link holder | Set a new password (`token` from the link, `password`). Single use, 30 minutes; ends every session. |
 | `GET /auth/me` | signed in | The current user and profile. |
 | `GET /doctors` | signed in | Doctors to choose from (no contact details). |
 | `GET /patients` | doctor | The doctor's own patients: those with a non-cancelled appointment with them. |
@@ -89,8 +91,11 @@ Validated at startup (`src/config/env.ts`); the server refuses to start on a bad
 | `ACCESS_TOKEN_TTL_SECONDS` | `900` | Lifetime of an access token (minimum 60). |
 | `REFRESH_TOKEN_TTL_DAYS` | `7` | Lifetime of a login session. |
 | `COOKIE_SECURE` | `true` in production, else `false` | Send the refresh cookie over HTTPS only. |
-| `AUTH_RATE_LIMIT_MAX` | `20` | Login and sign-up attempts per IP per 15 minutes. |
+| `AUTH_RATE_LIMIT_MAX` | `20` | Login, sign-up and password reset attempts per IP per 15 minutes. |
 | `TRUST_PROXY` | `0` | Number of reverse proxies in front of the API (set `1` behind a reverse proxy). |
+| `APP_URL` | `http://localhost:5173` | Where the web app lives; reset emails link to `APP_URL/reset-password`. |
+| `SMTP_URL` | unset | Mail server, e.g. `smtps://user:password@smtp.example.com:465`. Unset in development: emails are printed to the log. Unset in production: nothing is sent and a warning is logged. |
+| `MAIL_FROM` | `ChroniCare <no-reply@chronicare.example>` | Sender of outgoing emails. |
 
 ## Database
 

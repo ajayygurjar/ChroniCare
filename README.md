@@ -19,6 +19,9 @@ enforced by the API, and the database itself guards the rules that must never br
 - See their own patients (anyone with a non-cancelled appointment with them) and search the list
 - Open a patient's profile and history, and write a prescription on a record
 
+**Everyone**
+- Reset a forgotten password with a one-time link sent by email
+
 Works on phones too: the sidebar becomes a bottom tab bar.
 
 ## Tech stack
@@ -43,7 +46,8 @@ More detail, including the data model and the auth flow, in [docs/architecture.m
 Some things worth a look:
 
 - **Authentication** ([ADR 0003](docs/adr/0003-authentication.md)): argon2id password hashes, 15-minute
-  RS256 access tokens kept in memory, and a rotating `httpOnly` refresh cookie with replay detection.
+  RS256 access tokens kept in memory, a rotating `httpOnly` refresh cookie with replay detection, and
+  password reset links that work once, expire in 30 minutes and end every session.
 - **Authorization on the server:** a patient can read only their own data; a doctor can read only the
   patients who booked them. The rules are covered by integration tests.
 - **The database enforces the rules that matter** ([ADR 0002](docs/adr/0002-postgresql.md)): a partial
@@ -82,6 +86,9 @@ Demo accounts (after `npm run db:seed`), password `Demo-password-1` for all of t
 
 `vikram.joshi@example.com` (patient) and `meera.iyer@example.com` (doctor) exist too.
 
+No mail server is needed locally: without `SMTP_URL`, the API prints password reset emails to its log, so
+the reset link can be opened from there.
+
 Run the API tests with `npm test` in `services/core-api`. They use their own database (`core_db_test`) and
 never touch the development data. Stop the database with `docker compose -f infra/docker-compose.yml down`
 (add `-v` to delete its data).
@@ -103,7 +110,7 @@ local development, so only `services/core-api/.env` has to exist.
 
 | Value | Where it lives |
 |---|---|
-| API settings: database URL, port, log level, token and cookie settings | `services/core-api/.env` |
+| API settings: database URL, port, log level, token and cookie settings, mail server | `services/core-api/.env` |
 | JWT signing key (`JWT_PRIVATE_KEY`, required in production; `npm run keys:generate` makes one) | host environment or a secret manager |
 | Where the web dev server forwards `/api` (optional) | `apps/web/.env` |
 | Local Postgres passwords (optional overrides) | `infra/.env` |
