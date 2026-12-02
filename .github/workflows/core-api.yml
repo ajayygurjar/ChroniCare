@@ -51,7 +51,7 @@ jobs:
         run: npx prisma migrate deploy
       - run: npm test
 
-  # Proves the Dockerfile builds. Nothing is pushed anywhere yet: there is no deploy target.
+  # Checks that the production image builds.
   docker-build:
     runs-on: ubuntu-latest
     steps:
