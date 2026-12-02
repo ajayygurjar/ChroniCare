@@ -6,6 +6,8 @@ doctors manage their appointment requests, look at their patients' records and w
 It is a React single-page app backed by a Node.js + TypeScript API and PostgreSQL. All access rules are
 enforced by the API, and the database itself guards the rules that must never break.
 
+![Patient dashboard](docs/screenshots/patient-dashboard.png)
+
 ## Features
 
 **Patients**
@@ -23,6 +25,16 @@ enforced by the API, and the database itself guards the rules that must never br
 - Reset a forgotten password with a one-time link sent by email
 
 Works on phones too: the sidebar becomes a bottom tab bar.
+
+## Screenshots
+
+| Appointments (patient) | Doctor dashboard |
+|---|---|
+| ![Appointments page with calendar and list](docs/screenshots/appointments.png) | ![Doctor dashboard with appointment requests](docs/screenshots/doctor-dashboard.png) |
+| **A patient's records, seen by their doctor** | **On a phone** |
+| ![Patient profile and medical history in the doctor view](docs/screenshots/doctor-patient.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Patient dashboard on a phone" width="260"> |
+
+The pictures use the demo data from `npm run db:seed`.
 
 ## Tech stack
 
