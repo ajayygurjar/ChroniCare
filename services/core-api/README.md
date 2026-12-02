@@ -26,7 +26,7 @@ Operational endpoints (not under `/api`):
 |---|---|
 | `GET /health` | Liveness: the process is up. |
 | `GET /ready` | Readiness: the database answers. `503` when it does not. |
-| `GET /.well-known/jwks.json` | Public key that verifies access tokens (for other services). |
+| `GET /.well-known/jwks.json` | Public key that verifies access tokens, so they can be checked without the private key. |
 
 Application endpoints, all under `/api`. Everything except sign-up, login, refresh and logout needs
 `Authorization: Bearer <access token>`.
@@ -48,7 +48,7 @@ Application endpoints, all under `/api`. Everything except sign-up, login, refre
 | `POST /history` | patient | Add a medical record. |
 | `POST /history/:id/prescription` | doctor with an appointment | Prescribe on a record (one per record). |
 
-Every response carries `X-Request-Id` (the gateway's id if it sent a sane one) and `Cache-Control: no-store`.
+Every response carries `X-Request-Id` (a proxy's id if it sent a sane one) and `Cache-Control: no-store`.
 Errors always look like `{ "error": { "code", "message", "requestId" } }`; validation errors add a `details`
 list of `{ field, message }`. How sign-in works: [../../docs/adr/0003-authentication.md](../../docs/adr/0003-authentication.md).
 
@@ -90,7 +90,7 @@ Validated at startup (`src/config/env.ts`); the server refuses to start on a bad
 | `REFRESH_TOKEN_TTL_DAYS` | `7` | Lifetime of a login session. |
 | `COOKIE_SECURE` | `true` in production, else `false` | Send the refresh cookie over HTTPS only. |
 | `AUTH_RATE_LIMIT_MAX` | `20` | Login and sign-up attempts per IP per 15 minutes. |
-| `TRUST_PROXY` | `0` | Number of reverse proxies in front of the API (set `1` behind the gateway). |
+| `TRUST_PROXY` | `0` | Number of reverse proxies in front of the API (set `1` behind a reverse proxy). |
 
 ## Database
 
