@@ -40,6 +40,7 @@ reset needs `Authorization: Bearer <access token>`.
 | `POST /auth/forgot-password` | anyone | Email a password reset link. Always `202`, so it does not reveal which emails have accounts. |
 | `POST /auth/reset-password` | link holder | Set a new password (`token` from the link, `password`). Single use, 30 minutes; ends every session. |
 | `GET /auth/me` | signed in | The current user and profile. |
+| `PATCH /auth/me` | signed in | Change your own details (name, gender, date of birth, phone, address; speciality and experience for doctors). Only the fields sent change; email and password never do. |
 | `GET /doctors` | signed in | Doctors to choose from (no contact details). |
 | `GET /patients` | doctor | The doctor's own patients: those with a non-cancelled appointment with them. |
 | `GET /patients/:id` | patient (self), doctor with an appointment | A patient's profile. |

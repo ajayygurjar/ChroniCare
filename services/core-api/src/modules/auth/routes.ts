@@ -21,9 +21,8 @@ const dateOfBirth = z.iso
   .refine((value) => new Date(`${value}T00:00:00.000Z`).getUTCFullYear() >= new Date().getUTCFullYear() - 120, 'is not a valid date of birth')
   .transform((value) => new Date(`${value}T00:00:00.000Z`));
 
-const person = {
-  email,
-  password,
+// The details a person can change later (PATCH /me). Email and password are not among them.
+const profileFields = {
   firstName: name,
   lastName: name,
   gender: z.enum(['Male', 'Female', 'Other'], { message: 'must be Male, Female or Other' }),
@@ -31,16 +30,18 @@ const person = {
   phone: z.string().trim().min(5, 'is too short').max(30, 'is too long'),
   address: z.string().trim().min(1, 'is required').max(200),
 };
+const doctorFields = {
+  speciality: z.string().trim().min(1, 'is required').max(80),
+  experience: z.coerce.number().int('must be a whole number').min(0).max(70),
+};
 
 const signupSchema = z.discriminatedUnion('role', [
-  z.object({ role: z.literal('patient'), ...person }),
-  z.object({
-    role: z.literal('doctor'),
-    ...person,
-    speciality: z.string().trim().min(1, 'is required').max(80),
-    experience: z.coerce.number().int('must be a whole number').min(0).max(70),
-  }),
+  z.object({ role: z.literal('patient'), email, password, ...profileFields }),
+  z.object({ role: z.literal('doctor'), email, password, ...profileFields, ...doctorFields }),
 ]);
+
+const patientUpdateSchema = z.object(profileFields).partial();
+const doctorUpdateSchema = z.object({ ...profileFields, ...doctorFields }).partial();
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'is required'),
@@ -145,6 +146,23 @@ export function authRouter(deps: ModuleDeps): Router {
   router.get('/me', requireAuth(tokens), async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: caller(req).userId }, include: withProfiles });
     if (!user) throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
+    res.json({ user: userDto(user) });
+  });
+
+  // Change your own details. Only the fields sent are changed; anything else in the body is ignored.
+  router.patch('/me', requireAuth(tokens), async (req, res) => {
+    const { userId, role } = caller(req);
+    if (role === 'doctor') {
+      const { speciality, experience, ...profile } = parse(doctorUpdateSchema, req.body);
+      await prisma.doctorProfile.update({
+        where: { userId },
+        data: { ...profile, specialization: speciality, experienceYears: experience },
+      });
+    } else {
+      await prisma.patientProfile.update({ where: { userId }, data: parse(patientUpdateSchema, req.body) });
+    }
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: withProfiles });
     res.json({ user: userDto(user) });
   });
 
