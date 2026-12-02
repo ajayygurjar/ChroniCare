@@ -20,7 +20,9 @@ permissions:
 
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56 ships browsers and system packages for Ubuntu up to 24.04, and
+    # ubuntu-latest has moved past that. Move both together when upgrading Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
