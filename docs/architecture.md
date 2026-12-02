@@ -1,54 +1,88 @@
 # Architecture
 
-## Where we are and where we are going
-
-**Before** (the Firebase version) the React app talked directly to the Firebase Realtime Database and
-Firebase Auth. There was no backend, so authorization happened in the browser and the database rules had
-to be open.
-
-**Today** the React app talks only to `core-api`, which authenticates users, enforces who may see what,
-and stores everything in PostgreSQL. Firebase Hosting still serves the static site. See
-[adr/0003-authentication.md](adr/0003-authentication.md).
-
-**Target** adds the remaining services behind one gateway:
+ChroniCare has two parts: a React single-page app (`apps/web`) and an API (`services/core-api`) that owns
+all the data in PostgreSQL. The browser never talks to the database, and the web app holds no secrets.
 
 ```
 Browser (apps/web)
-   |  HTTPS
-Gateway (nginx / Caddy)            only public entry point
-   |-- /api/*            -> core-api         Node.js + TypeScript   (auth, appointments, history, prescriptions)
-   |-- /api/payments/*   -> payment-service  Java + Spring Boot     (orders, webhooks, ledger)
-                                |
-                          RabbitMQ  (async jobs and events)
-                                |
-                          ai-service        Python                 (prescription OCR, no public route)
-
-Data:  PostgreSQL (source of truth)  +  Redis (cache, rate limits)  +  S3-compatible object storage (files)
+   |  /api/*  on the page's own origin
+   v
+Vite dev server (development) or a reverse proxy (production)
+   |
+   v
+core-api   Node.js + TypeScript + Express 5 + Prisma 7
+   |        auth, access rules, appointments, medical history, prescriptions
+   v
+PostgreSQL 17
 ```
 
-Why separate services: Python owns the OCR/ML ecosystem, payments benefit from an isolated failure domain
-and their own secrets, and Node serves the product API. REST is used for requests; RabbitMQ carries slow
-work (OCR) and cross-service events (`payment.succeeded`).
+Because the browser calls `/api` on its own origin, there is no CORS setup and the refresh cookie is a plain
+same-site cookie.
 
-## Rules the services follow
+## Web app
 
-- **Each service owns its data.** One database and one login role per service; no service reads another's
-  tables. Local setup: `core_db` (+ `core_db_test`) for core-api, `payments_db` for payment-service.
-- **Events, not shared tables.** When something changes that another service cares about, publish an event.
-- **Auth lives in core-api.** It issues short-lived JWTs; other services verify them against its JWKS endpoint.
-- **Correlation ids.** Every request carries `X-Request-Id`, which is logged by every service.
-- **One error shape:** `{ "error": { "code", "message", "requestId" } }`.
-- **Health data stays out of logs.** Log ids, never request bodies, OCR text or drug names.
+- **State:** Redux Toolkit slices for the session, appointments and the doctor's patient list.
+- **API client:** one Axios instance (`src/utils/axiosInstance.jsx`). It adds the access token to every
+  request. On a `401` it refreshes the session once and replays the request; parallel requests that fail
+  together share one refresh.
+- **Routing:** React Router 7. Signed-in pages sit behind a guard, and patient-only and doctor-only pages
+  check the role.
 
-## Status
+## API
 
-| Phase | Goal | State |
-|---|---|---|
-| 0 Foundations | Monorepo, services build and test in CI | In progress: monorepo, core-api scaffold, PostgreSQL, CI for web and core-api are done. ai-service, payment-service, Redis, RabbitMQ, object storage, gateway and `contracts/` are not started. |
-| 1 Core API replaces Firebase | Same features as before, but secure | Mostly done: sign-in, appointments, history and prescriptions run on the API and PostgreSQL, with role-based access and tests. Still open: hosting the API and gateway so the live site can switch over, "forgot password", and importing old Firebase data (passwords cannot be moved; users re-register). |
-| 2 Prescription upload + OCR | Patient uploads a printed prescription, gets an editable medication list | Not started |
-| 3 Payments | Booking fee in test mode | Not started |
-| 4 AI layer | LLM extraction and plain-language explanations | Not started |
-| 5 Hardening | Tracing, end-to-end tests, backups | Not started |
+Each feature is a module under `src/modules/` (auth, doctors, patients, history, appointments) with its own
+Express router. Request bodies and parameters are validated with Zod, and responses go through small DTO
+functions so database rows never leak to the client as they are.
+
+### Who may see what
+
+Checked by the API on every request:
+
+- A **patient** reads and writes only their own profile, appointments and medical history.
+- A **doctor** sees only their own appointments, and only the patients who have a non-cancelled
+  appointment with them. They can prescribe only on those patients' records.
+- Anyone else gets `403`.
+
+Appointments move `pending → confirmed → completed`, and a doctor can cancel a pending or confirmed one.
+Only the appointment's doctor can change its status.
+
+### Authentication
+
+Passwords are hashed with argon2id. Login returns a 15-minute RS256 access token, which the web app keeps
+in memory, plus a refresh token in an `httpOnly` cookie. Every refresh rotates the cookie, and reusing an
+old one ends all of that user's sessions. Full reasoning in
+[adr/0003-authentication.md](adr/0003-authentication.md).
+
+### Conventions
+
+- **One error shape:** `{ "error": { "code", "message", "requestId" } }`; validation errors add `details`.
+- **Request ids:** every response carries `X-Request-Id`, and every log line includes it.
+- **No health data in logs:** structured JSON logs (Pino) with ids, never request bodies or drug names.
+- **Health checks:** `GET /health` (process is up) and `GET /ready` (database answers), outside `/api`.
+
+## Data model
+
+| Table | Holds |
+|---|---|
+| `users` | Email (`citext`, unique), argon2id hash, role (`patient` or `doctor`) |
+| `patient_profiles`, `doctor_profiles` | Names and contact details; specialization and experience for doctors |
+| `appointments` | Patient, doctor, time, reason, status |
+| `medical_history` | A patient's records: diagnosis, notes, date |
+| `prescriptions`, `prescription_items` | A doctor's prescription on one record, and its medicines |
+| `refresh_tokens` | SHA-256 hashes of login sessions, never the tokens themselves |
+
+The database enforces the rules that must hold no matter what code runs against it: a partial unique index
+prevents double booking, foreign keys stop a patient with records from being deleted, and a record has at
+most one prescription. See [adr/0002-postgresql.md](adr/0002-postgresql.md).
+
+Migrations are versioned SQL in `services/core-api/prisma/migrations`, applied with `prisma migrate deploy`.
+
+## Known gaps
+
+- Not deployed yet. The intended setup is one reverse proxy serving the built web app and forwarding
+  `/api` to core-api, with migrations run as a separate step before the API starts.
+- No "forgot password" flow, and anyone can sign up as a doctor (doctors are not verified).
+- Expired refresh-token rows are not cleaned up yet.
+- The login rate limiter keeps its counts in memory, which is fine for a single API instance.
 
 Decisions are recorded in [adr/](adr/).
