@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { bootstrapSession } from "../store/authSlice";
+import { bootstrapSession } from "./store/authSlice";
 import RootLayout from "./components/Layout/RootLayout";
 import LoadingSpinner from "./components/Common/LoadingSpinner";
 import RequireAuth from "./components/Common/RequireAuth";

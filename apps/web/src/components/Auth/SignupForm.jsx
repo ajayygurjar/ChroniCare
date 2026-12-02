@@ -1,13 +1,13 @@
 import { Form, Button, Alert, Spinner, Row, Col } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { signupUser } from "../../../store/authSlice";
+import { signupUser } from "../../store/authSlice";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { LuChevronLeft } from "react-icons/lu";
 import RoleToggle from "./RoleToggle";
 import PasswordField from "./PasswordField";
 import { useFormValidation } from "../../hooks/useFormValidation";
-import { toLocalISODate } from "../../../utils/format";
+import { toLocalISODate } from "../../utils/format";
 
 const initialState = {
   firstName: "",

@@ -1,7 +1,7 @@
 import { Form, Button, Spinner, Alert } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { loginWithRole } from "../../../store/authSlice";
+import { loginWithRole } from "../../store/authSlice";
 import { useState } from "react";
 import RoleToggle from "./RoleToggle";
 import PasswordField from "./PasswordField";

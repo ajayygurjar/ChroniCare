@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAppointments } from "../../../store/appointmentSlice";
+import { fetchAppointments } from "../../store/appointmentSlice";
 import { Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { LuPlus, LuCalendarDays, LuHourglass, LuClock, LuPill, LuFileText } from "react-icons/lu";
@@ -12,10 +12,10 @@ import PageHeader from "../Common/PageHeader";
 import AppointmentCard from "../Common/AppointmentCard";
 import EmptyState from "../Common/EmptyState";
 
-import { useProfile } from "../../hooks/userProfile";
+import { useProfile } from "../../hooks/useProfile";
 import { useAppointmentsStats } from "../../hooks/useAppointmentsStats";
 import { usePatientHistory } from "../../hooks/usePatientHistory";
-import { greeting, formatLongDate } from "../../../utils/format";
+import { greeting, formatLongDate } from "../../utils/format";
 
 const PatientDashboard = () => {
   const dispatch = useDispatch();

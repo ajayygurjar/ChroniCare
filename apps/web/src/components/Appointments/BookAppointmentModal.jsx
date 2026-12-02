@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Form, Button, Alert } from 'react-bootstrap';
 import { LuCheck } from 'react-icons/lu';
 import Avatar from '../Common/Avatar';
-import { toLocalISODate, fullName } from '../../../utils/format';
+import { toLocalISODate, fullName } from '../../utils/format';
 
 const TIME_SLOTS = [
   '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',

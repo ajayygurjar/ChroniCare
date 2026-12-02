@@ -1,4 +1,4 @@
-import { initials } from '../../../utils/format';
+import { initials } from '../../utils/format';
 
 // Initials in a tinted circle. Rendered locally so no user data leaves the app.
 const Avatar = ({ name, size, className = '' }) => (

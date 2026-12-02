@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { NavLink } from "react-router-dom";
 import { navItems } from "./navItems";
 import Avatar from "../Common/Avatar";
-import { displayName } from "../../../utils/format";
+import { displayName } from "../../utils/format";
 
 // Desktop sidebar. Below 768px it is hidden and TabBar takes over.
 const Sidebar = ({ role, profile }) => {

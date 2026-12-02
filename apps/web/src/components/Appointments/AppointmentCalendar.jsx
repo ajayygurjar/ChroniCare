@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
-import { toLocalISODate, isSameDay } from '../../../utils/format';
+import { toLocalISODate, isSameDay } from '../../utils/format';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DOT_TONE = { confirmed: 'ok', pending: 'wait', completed: 'done' };

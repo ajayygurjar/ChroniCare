@@ -5,7 +5,7 @@ import {
   parseLocalDate,
   formatTime,
   counterpartName,
-} from '../../../utils/format';
+} from '../../utils/format';
 
 // Highlights one appointment: date block, who, when, why, status.
 const AppointmentCard = ({

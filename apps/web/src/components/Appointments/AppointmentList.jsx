@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import StatusChip from '../Common/StatusChip';
-import { parseLocalDate, formatTime, counterpartName } from '../../../utils/format';
+import { parseLocalDate, formatTime, counterpartName } from '../../utils/format';
 
 // Rows for a set of appointments. showDate=true puts the calendar day in the left tile
 // (for multi-day lists); false puts the time there (for a single selected day).

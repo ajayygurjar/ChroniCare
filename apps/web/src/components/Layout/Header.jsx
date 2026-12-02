@@ -2,9 +2,9 @@ import { Dropdown } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { LuActivity, LuLogOut } from "react-icons/lu";
-import { logoutUser } from "../../../store/authSlice";
+import { logoutUser } from "../../store/authSlice";
 import Avatar from "../Common/Avatar";
-import { displayName } from "../../../utils/format";
+import { displayName } from "../../utils/format";
 
 const Header = ({ profile }) => {
   const { user, role, token } = useSelector((state) => state.auth);

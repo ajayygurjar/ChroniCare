@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import api, { apiErrorMessage } from '../../utils/axiosInstance';
+import api, { apiErrorMessage } from '../utils/axiosInstance';
 
 // Medical-history records for one patient, newest first. The API allows it for the patient
 // themselves and for a doctor who has an appointment with that patient.

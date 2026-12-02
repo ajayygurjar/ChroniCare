@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Alert } from "react-bootstrap";
 import { LuChevronLeft, LuFileText } from "react-icons/lu";
-import api, { apiErrorMessage } from "../../../utils/axiosInstance";
+import api, { apiErrorMessage } from "../../utils/axiosInstance";
 import PatientDetails from "./SinglePatientView/PatientDetails";
 import PrescriptionModal from "./SinglePatientView/PrescriptionModal";
 import RecordCard from "../Common/RecordCard";

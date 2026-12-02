@@ -1,4 +1,4 @@
-import { statusMeta } from '../../../utils/format';
+import { statusMeta } from '../../utils/format';
 
 const StatusChip = ({ status }) => {
   const { label, tone } = statusMeta(status);

@@ -1,6 +1,6 @@
 import React from "react";
 import Avatar from "../../Common/Avatar";
-import { fullName } from "../../../../utils/format";
+import { fullName } from "../../../utils/format";
 
 const PatientDetails = ({ patient }) => {
   const name = fullName(patient);

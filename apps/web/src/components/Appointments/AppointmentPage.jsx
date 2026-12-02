@@ -8,17 +8,17 @@ import {
   bookAppointment,
   updateAppointmentStatus,
   clearMessages,
-} from '../../../store/appointmentSlice';
-import AppointmentCalendar from './AppointmentCalender';
+} from '../../store/appointmentSlice';
+import AppointmentCalendar from './AppointmentCalendar';
 import AppointmentList from './AppointmentList';
 import BookAppointmentModal from './BookAppointmentModal';
 import PageHeader from '../Common/PageHeader';
 import EmptyState from '../Common/EmptyState';
 import LoadingSpinner from '../Common/LoadingSpinner';
-import api from '../../../utils/axiosInstance';
-import { useProfile } from '../../hooks/userProfile';
+import api from '../../utils/axiosInstance';
+import { useProfile } from '../../hooks/useProfile';
 import { useAppointmentsStats } from '../../hooks/useAppointmentsStats';
-import { formatLongDate, toLocalISODate, fullName, appointmentStart } from '../../../utils/format';
+import { formatLongDate, toLocalISODate, fullName, appointmentStart } from '../../utils/format';
 
 const AppointmentPage = () => {
   const dispatch = useDispatch();

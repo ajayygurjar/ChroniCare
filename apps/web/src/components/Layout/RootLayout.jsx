@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import Header from "./Header";
 import Sidebar from "./SideBar";
 import TabBar from "./TabBar";
-import { useProfile } from "../../hooks/userProfile";
+import { useProfile } from "../../hooks/useProfile";
 
 const RootLayout = () => {
   const { token, role } = useSelector((state) => state.auth);

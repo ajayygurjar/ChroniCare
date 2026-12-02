@@ -3,8 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { Alert, Button } from "react-bootstrap";
 import { LuCalendarDays, LuHourglass, LuCheck, LuUsers, LuChevronRight, LuInbox, LuCalendarCheck } from "react-icons/lu";
-import { fetchAppointments, updateAppointmentStatus } from "../../../store/appointmentSlice";
-import { fetchAllPatients } from "../../../store/doctorSlice";
+import { fetchAppointments, updateAppointmentStatus } from "../../store/appointmentSlice";
+import { fetchAllPatients } from "../../store/doctorSlice";
 
 import LoadingSpinner from "../Common/LoadingSpinner";
 import StatCard from "../Common/StatCard";
@@ -13,7 +13,7 @@ import Avatar from "../Common/Avatar";
 import StatusChip from "../Common/StatusChip";
 import EmptyState from "../Common/EmptyState";
 
-import { useProfile } from "../../hooks/userProfile";
+import { useProfile } from "../../hooks/useProfile";
 import { useAppointmentsStats } from "../../hooks/useAppointmentsStats";
 import {
   greeting,
@@ -23,7 +23,7 @@ import {
   parseLocalDate,
   appointmentStart,
   fullName,
-} from "../../../utils/format";
+} from "../../utils/format";
 
 const DoctorDashboard = () => {
   const dispatch = useDispatch();

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { appointmentStart, toLocalISODate } from '../../utils/format';
+import { appointmentStart, toLocalISODate } from '../utils/format';
 
 const ACTIVE = ['pending', 'confirmed'];
 

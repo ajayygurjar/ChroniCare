@@ -2,12 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { LuSearch, LuChevronRight, LuUsers } from "react-icons/lu";
-import { fetchAllPatients } from "../../../store/doctorSlice";
+import { fetchAllPatients } from "../../store/doctorSlice";
 import PageHeader from "../Common/PageHeader";
 import Avatar from "../Common/Avatar";
 import EmptyState from "../Common/EmptyState";
 import LoadingSpinner from "../Common/LoadingSpinner";
-import { fullName } from "../../../utils/format";
+import { fullName } from "../../utils/format";
 
 const DoctorPatients = () => {
   const dispatch = useDispatch();

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Button } from "react-bootstrap";
 import { LuPlus, LuFileText } from "react-icons/lu";
-import api, { apiErrorMessage } from "../../../utils/axiosInstance";
+import api, { apiErrorMessage } from "../../utils/axiosInstance";
 import { useSelector } from "react-redux";
 import AddRecordModal from "./AddRecordModal";
 import RecordCard from "../Common/RecordCard";
