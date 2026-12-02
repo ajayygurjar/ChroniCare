@@ -27,7 +27,7 @@ export function createApp(deps: AppDeps): express.Express {
   const { prisma, logger, tokens, config } = deps;
   const app = express();
 
-  // Behind a gateway or load balancer, trust its X-Forwarded-* headers so client IPs (rate limits, logs) are right.
+  // Behind a reverse proxy or load balancer, trust its X-Forwarded-* headers so client IPs (rate limits, logs) are right.
   if (config.trustProxy > 0) app.set('trust proxy', config.trustProxy);
 
   app.use(
@@ -48,7 +48,7 @@ export function createApp(deps: AppDeps): express.Express {
 
   app.use(healthRouter({ prisma }));
 
-  // Public key for verifying access tokens (used by other services).
+  // Public key for verifying access tokens without calling the API.
   app.get('/.well-known/jwks.json', async (_req, res) => {
     res.set('Cache-Control', 'public, max-age=300').json(await tokens.jwks());
   });

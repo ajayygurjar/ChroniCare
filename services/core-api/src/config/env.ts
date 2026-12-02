@@ -25,7 +25,7 @@ const schema = z.object({
   COOKIE_SECURE: z.stringbool().optional(),
   // Failed-login protection: attempts per IP per 15 minutes on /api/auth/login and /signup.
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
-  // How many reverse proxies (gateway, load balancer) sit in front of the API. Needed for correct client IPs.
+  // How many reverse proxies (nginx, a load balancer) sit in front of the API. Needed for correct client IPs.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 

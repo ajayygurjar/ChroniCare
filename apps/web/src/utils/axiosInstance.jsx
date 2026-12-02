@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // All data goes through the ChroniCare API (services/core-api). In development Vite forwards /api to it
-// (see vite.config.js); in production the gateway does, so the browser only ever talks to one origin.
+// (see vite.config.js); in production a reverse proxy does, so the browser only ever talks to one origin.
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true });

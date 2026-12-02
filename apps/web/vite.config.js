@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const apiProxy = {
     // The browser calls /api on its own origin; Vite forwards it, so there is no CORS and the
-    // refresh cookie is a plain same-site cookie. In production the gateway does this job.
+    // refresh cookie is a plain same-site cookie. In production a reverse proxy does this job.
     '/api': { target: env.API_PROXY_TARGET || 'http://localhost:4000' },
   }
 

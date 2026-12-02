@@ -52,7 +52,8 @@ export function authRouter(deps: ModuleDeps): Router {
   const { prisma, tokens, config } = deps;
   const router = Router();
 
-  // Slows down password guessing. In-memory, so per process; a shared store (Redis) comes with a second instance.
+  // Slows down password guessing. Counts are kept in memory, so they are per process; running more
+  // than one instance would need a shared store such as Redis.
   const attemptLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: config.authRateLimitMax,

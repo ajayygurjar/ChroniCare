@@ -3,7 +3,7 @@ import type { Env } from '../config/env.js';
 
 export type Logger = pino.Logger;
 
-// Structured JSON logs. Never log request bodies, OCR text or drug names (health data): log ids.
+// Structured JSON logs. Never log request bodies or drug names (health data): log ids.
 export function createLogger(env: Pick<Env, 'NODE_ENV' | 'LOG_LEVEL'>): Logger {
   return pino({
     level: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL,

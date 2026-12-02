@@ -6,7 +6,7 @@ export interface Database {
 }
 
 // /health = liveness (the process is up). /ready = readiness (it can actually serve: DB reachable).
-// Orchestrators and the gateway use these; they are not part of the public /api surface.
+// Container orchestrators and load balancers use these; they are not part of the public /api surface.
 export function healthRouter({ prisma }: { prisma: Database }): Router {
   const router = Router();
 

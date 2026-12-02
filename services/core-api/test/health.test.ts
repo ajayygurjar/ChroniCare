@@ -14,7 +14,7 @@ describe('GET /health', () => {
     expect(queryRaw).not.toHaveBeenCalled();
   });
 
-  it('returns a request id, and reuses a sane one sent by the gateway', async () => {
+  it('returns a request id, and reuses a sane one sent by a proxy', async () => {
     const { app } = await buildApp(fakeDb(async () => 1));
     const generated = await request(app).get('/health');
     expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);

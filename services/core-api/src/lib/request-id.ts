@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-// Correlation id (architecture plan, section 5): reuse the id set by the gateway when it looks sane,
+// Correlation id: reuse the id set by a reverse proxy when it looks sane,
 // otherwise make one. It is returned in the X-Request-Id header and attached to every log line.
 const SAFE_ID = /^[\w.-]{1,128}$/;
 

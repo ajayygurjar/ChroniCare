@@ -2,10 +2,10 @@ import type { PrismaClient } from '../lib/prisma.js';
 import { HttpError } from '../middleware/errors.js';
 import type { Role } from '../generated/prisma/enums.js';
 
-// Who may see a patient's data (architecture plan, section 13):
+// Who may see a patient's data:
 //  - a patient: only their own;
 //  - a doctor: only patients they have a (non-cancelled) appointment with;
-//  - nobody else, including other patients and admins.
+//  - nobody else, including other patients.
 export async function assertCanViewPatient(
   prisma: PrismaClient,
   caller: { userId: string; role: Role },
