@@ -34,7 +34,7 @@ export const bookAppointment = createAsyncThunk(
   }
 );
 
-// Doctors only: confirmed, cancelled or completed.
+// Doctors: confirmed, cancelled or completed. Patients: cancelled only, before the visit starts.
 export const updateAppointmentStatus = createAsyncThunk(
   'appointments/updateAppointmentStatus',
   async ({ appointmentId, newStatus }, thunkAPI) => {

@@ -15,10 +15,18 @@ import BookAppointmentModal from './BookAppointmentModal';
 import PageHeader from '../Common/PageHeader';
 import EmptyState from '../Common/EmptyState';
 import LoadingSpinner from '../Common/LoadingSpinner';
+import ConfirmModal from '../Common/ConfirmModal';
 import api from '../../utils/axiosInstance';
 import { useProfile } from '../../hooks/useProfile';
 import { useAppointmentsStats } from '../../hooks/useAppointmentsStats';
-import { formatLongDate, toLocalISODate, fullName, appointmentStart } from '../../utils/format';
+import {
+  formatLongDate,
+  formatTime,
+  toLocalISODate,
+  fullName,
+  appointmentStart,
+  counterpartName,
+} from '../../utils/format';
 
 const AppointmentPage = () => {
   const dispatch = useDispatch();
@@ -40,6 +48,8 @@ const AppointmentPage = () => {
   const [bookError, setBookError] = useState(null);
   const [showPast, setShowPast] = useState(false);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [toCancel, setToCancel] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
 
   // Fetch appointments (and, for patients, the doctors to choose from) on load
   useEffect(() => {
@@ -96,6 +106,14 @@ const AppointmentPage = () => {
     dispatch(updateAppointmentStatus({ appointmentId, newStatus }));
   };
 
+  // The patient confirmed in the dialog. The page shows the outcome, success or error, above the calendar.
+  const handleCancelVisit = async () => {
+    setCancelling(true);
+    await dispatch(updateAppointmentStatus({ appointmentId: toCancel.id, newStatus: 'cancelled' }));
+    setCancelling(false);
+    setToCancel(null);
+  };
+
   const selectedKey = toLocalISODate(selectedDate);
   const dayAppointments = appointments
     .filter((app) => app.date === selectedKey)
@@ -149,6 +167,7 @@ const AppointmentPage = () => {
                   appointments={dayAppointments}
                   role={role}
                   onStatusUpdate={handleStatusUpdate}
+                  onCancel={setToCancel}
                   showDate={false}
                 />
               ) : (
@@ -169,6 +188,7 @@ const AppointmentPage = () => {
                   appointments={upcomingList}
                   role={role}
                   onStatusUpdate={handleStatusUpdate}
+                  onCancel={setToCancel}
                 />
               ) : (
                 <p className="cc-sub mb-0">Nothing coming up.</p>
@@ -213,6 +233,25 @@ const AppointmentPage = () => {
           patientName={fullName(profile)}
           error={bookError}
         />
+      )}
+
+      {isPatient && (
+        <ConfirmModal
+          show={!!toCancel}
+          title="Cancel this visit?"
+          confirmLabel="Cancel visit"
+          busy={cancelling}
+          onConfirm={handleCancelVisit}
+          onHide={() => setToCancel(null)}
+        >
+          {toCancel && (
+            <p className="mb-0">
+              Your visit with {counterpartName(toCancel, role)} on {formatLongDate(appointmentStart(toCancel))}
+              {toCancel.time && ` at ${formatTime(toCancel.time)}`} will be cancelled, and the time is freed for
+              other patients. This cannot be undone.
+            </p>
+          )}
+        </ConfirmModal>
       )}
     </>
   );

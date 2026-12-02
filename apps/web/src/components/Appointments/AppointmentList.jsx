@@ -1,15 +1,21 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import StatusChip from '../Common/StatusChip';
-import { parseLocalDate, formatTime, counterpartName } from '../../utils/format';
+import { parseLocalDate, formatTime, counterpartName, appointmentStart } from '../../utils/format';
 
 // Rows for a set of appointments. showDate=true puts the calendar day in the left tile
 // (for multi-day lists); false puts the time there (for a single selected day).
-const AppointmentList = ({ appointments, role, onStatusUpdate, showDate = true }) => (
+// Doctors get confirm/decline/complete buttons; patients can cancel a visit that has not started.
+const AppointmentList = ({ appointments, role, onStatusUpdate, onCancel, showDate = true }) => (
   <ul className="cc-list">
     {appointments.map((appointment) => {
       const day = parseLocalDate(appointment.date);
       const [clock, meridiem] = formatTime(appointment.time).split(' ');
+      const patientCanCancel =
+        role === 'patient' &&
+        onCancel &&
+        ['pending', 'confirmed'].includes(appointment.status) &&
+        appointmentStart(appointment) > new Date();
 
       return (
         <li key={appointment.id} className="cc-li wrap">
@@ -53,6 +59,14 @@ const AppointmentList = ({ appointments, role, onStatusUpdate, showDate = true }
             <div className="cc-li-actions below">
               <Button size="sm" onClick={() => onStatusUpdate(appointment.id, 'completed')}>
                 Mark complete
+              </Button>
+            </div>
+          )}
+
+          {patientCanCancel && (
+            <div className="cc-li-actions below">
+              <Button size="sm" variant="ghost-danger" onClick={() => onCancel(appointment)}>
+                Cancel visit
               </Button>
             </div>
           )}

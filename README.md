@@ -13,6 +13,7 @@ enforced by the API, and the database itself guards the rules that must never br
 **Patients**
 - Sign up and log in; the session survives page reloads without keeping a token in `localStorage`
 - Pick a doctor and request an appointment; see upcoming visits on a calendar and in a list
+- Cancel a visit up until it starts, which frees the time for other patients
 - Add entries to their medical history and see the prescriptions doctors wrote on them
 - Dashboard with the next appointment, appointment stats and the latest prescriptions
 
