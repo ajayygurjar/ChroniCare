@@ -1,9 +1,7 @@
 import React from "react";
 import { Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { LuPlay, LuPill } from "react-icons/lu";
-
-const DEMO_URL = "https://www.loom.com/share/91a6872c5bd64d3ea6c68ea0971aab65";
+import { LuPill } from "react-icons/lu";
 
 const HeroSection = () => (
   <section className="cc-hero">
@@ -19,15 +17,8 @@ const HeroSection = () => (
         <Button as={Link} to="/auth" state={{ mode: "signup" }} size="lg">
           Create free account
         </Button>
-        <Button
-          as="a"
-          href={DEMO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="ghost"
-          size="lg"
-        >
-          <LuPlay aria-hidden="true" /> Watch demo
+        <Button as={Link} to="/auth" variant="ghost" size="lg">
+          Log in
         </Button>
       </div>
     </div>
