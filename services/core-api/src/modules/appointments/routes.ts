@@ -19,7 +19,7 @@ const createSchema = z.object({
 
 const statusSchema = z.object({ status: z.enum(['confirmed', 'cancelled', 'completed']) });
 
-// What a doctor may do next with an appointment.
+// Where an appointment may go next. The doctor makes every move; a patient may only cancel.
 const TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'cancelled'],
@@ -70,15 +70,24 @@ export function appointmentsRouter({ prisma, tokens }: ModuleDeps): Router {
     }
   });
 
-  // The doctor decides: confirm, decline/cancel, or mark completed.
-  router.patch('/:id/status', requireRole('doctor'), async (req, res) => {
+  // The doctor confirms, declines or completes. The patient can cancel their own visit until it starts.
+  router.patch('/:id/status', requireRole('patient', 'doctor'), async (req, res) => {
     const { id } = parse(idParam, req.params);
     const { status } = parse(statusSchema, req.body);
+    const { userId, role } = caller(req);
 
-    const current = await prisma.appointment.findFirst({ where: { id, doctorId: caller(req).userId } });
+    const current = await prisma.appointment.findFirst({
+      where: role === 'doctor' ? { id, doctorId: userId } : { id, patientId: userId },
+    });
     if (!current) throw new HttpError(404, 'not_found', 'Appointment not found.');
+    if (role === 'patient' && status !== 'cancelled') {
+      throw new HttpError(403, 'forbidden', 'Only the doctor can confirm or complete an appointment.');
+    }
     if (!TRANSITIONS[current.status].includes(status)) {
       throw new HttpError(409, 'invalid_transition', `A ${current.status} appointment cannot be changed to ${status}.`);
+    }
+    if (role === 'patient' && current.scheduledAt.getTime() <= Date.now()) {
+      throw new HttpError(409, 'appointment_started', 'This appointment has already started, so it can no longer be cancelled.');
     }
 
     const appointment = await prisma.appointment.update({ where: { id }, data: { status }, include: appointmentInclude });

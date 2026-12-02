@@ -43,8 +43,9 @@ Checked by the API on every request:
   appointment with them. They can prescribe only on those patients' records.
 - Anyone else gets `403`.
 
-Appointments move `pending → confirmed → completed`, and a doctor can cancel a pending or confirmed one.
-Only the appointment's doctor can change its status.
+Appointments move `pending → confirmed → completed`, and a pending or confirmed one can be cancelled.
+Only the appointment's doctor can confirm or complete it. The doctor can cancel (decline) it at any time,
+the patient only until it starts.
 
 ### Authentication
 

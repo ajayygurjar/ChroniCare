@@ -46,7 +46,7 @@ reset needs `Authorization: Bearer <access token>`.
 | `GET /patients/:id/history` | same | Medical history, newest first, with prescriptions. |
 | `GET /appointments` | patient, doctor | Your own appointments, soonest first. |
 | `POST /appointments` | patient | Request an appointment (`doctorId`, `scheduledAt`, `reason`). `409` if the doctor's slot is taken. |
-| `PATCH /appointments/:id/status` | the doctor | `confirmed`, `cancelled` or `completed`, following the allowed transitions. |
+| `PATCH /appointments/:id/status` | the doctor, or the patient | Doctor: `confirmed`, `cancelled` or `completed`, following the allowed transitions. Patient: `cancelled` only, until the appointment starts. |
 | `POST /history` | patient | Add a medical record. |
 | `POST /history/:id/prescription` | doctor with an appointment | Prescribe on a record (one per record). |
 

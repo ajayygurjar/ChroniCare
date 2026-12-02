@@ -152,6 +152,45 @@ describe('PATCH /api/appointments/:id/status', () => {
     expect((await setStatus(app, doctor, id, 'confirmed')).status).toBe(409); // cancelled is final
   });
 
+  it('lets a patient cancel their own upcoming appointment, which frees the slot', async () => {
+    const [patient, other, doctor] = [await register(app, 'patient'), await register(app, 'patient'), await register(app, 'doctor')];
+    const id = (await book(app, patient, doctor.id, inDays(3))).body.appointment.id;
+    await setStatus(app, doctor, id, 'confirmed');
+
+    const cancelled = await setStatus(app, patient, id, 'cancelled');
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.appointment.status).toBe('cancelled');
+
+    expect((await book(app, other, doctor.id, inDays(3))).status).toBe(201);
+  });
+
+  it('lets a patient only cancel, and only their own appointments that have not started', async () => {
+    const [patient, other, doctor] = [await register(app, 'patient'), await register(app, 'patient'), await register(app, 'doctor')];
+    const id = (await book(app, patient, doctor.id, inDays(3))).body.appointment.id;
+
+    const confirmOwn = await setStatus(app, patient, id, 'confirmed');
+    expect(confirmOwn.status).toBe(403);
+    expect(confirmOwn.body.error.code).toBe('forbidden');
+    expect((await setStatus(app, patient, id, 'completed')).status).toBe(403);
+    expect((await setStatus(app, other, id, 'cancelled')).status).toBe(404); // someone else's: not revealed
+
+    await prisma.appointment.update({ where: { id }, data: { scheduledAt: new Date(Date.now() - 60_000) } });
+    const tooLate = await setStatus(app, patient, id, 'cancelled');
+    expect(tooLate.status).toBe(409);
+    expect(tooLate.body.error.code).toBe('appointment_started');
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id } })).status).toBe('pending');
+  });
+
+  it('keeps finished appointments final for patients too', async () => {
+    const [patient, doctor] = [await register(app, 'patient'), await register(app, 'doctor')];
+    const id = (await book(app, patient, doctor.id, inDays(3))).body.appointment.id;
+    await setStatus(app, patient, id, 'cancelled');
+
+    const again = await setStatus(app, patient, id, 'cancelled');
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('invalid_transition');
+  });
+
   it('only the appointment\'s own doctor may change it', async () => {
     const [patient, owner, other] = [await register(app, 'patient'), await register(app, 'doctor'), await register(app, 'doctor')];
     const id = (await book(app, patient, owner.id, inDays(3))).body.appointment.id;

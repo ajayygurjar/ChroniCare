@@ -117,6 +117,6 @@ export async function book(app: Parameters<typeof request>[0], patient: Account,
     .send({ doctorId, scheduledAt: when.toISOString(), reason });
 }
 
-export async function setStatus(app: Parameters<typeof request>[0], doctor: Account, appointmentId: string, status: string) {
-  return request(app).patch(`/api/appointments/${appointmentId}/status`).set(bearer(doctor.token)).send({ status });
+export async function setStatus(app: Parameters<typeof request>[0], who: Account, appointmentId: string, status: string) {
+  return request(app).patch(`/api/appointments/${appointmentId}/status`).set(bearer(who.token)).send({ status });
 }
