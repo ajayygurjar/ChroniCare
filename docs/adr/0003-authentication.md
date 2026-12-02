@@ -5,17 +5,16 @@ Status: accepted, 2026-10-11
 ## Context
 
 The Firebase version signed users in from the browser, kept the token in `localStorage`, never refreshed
-it, and decided who could see what in client code. Anyone with the database URL could read every patient.
-Authorization has to happen on a server, and other services (the Java payment service later) must be able
-to trust the result without sharing a secret.
+it, and decided who could see what in client code, so the database had to trust whatever the browser
+asked for. Authorization has to happen on a server.
 
 ## Decision
 
 - **Passwords** are hashed with argon2id (OWASP minimum cost). Wrong-password and unknown-email answers are
   identical, and a role mismatch is reported only after the password is verified.
 - **Access tokens** are RS256 JWTs that live 15 minutes. The browser sends them as `Authorization: Bearer`.
-  They are kept in memory only. The public key is published at `/.well-known/jwks.json`, so other services
-  verify tokens without ever holding the private key.
+  They are kept in memory only. The public key is published at `/.well-known/jwks.json`, so anything that
+  needs to check a token can do it without the private key.
 - **Refresh tokens** are opaque random strings in an `httpOnly`, `SameSite=Lax` cookie scoped to
   `/api/auth`. The database stores only their SHA-256 hash. Every use rotates the token.
 - **Replay detection:** presenting a token that was already replaced (outside a 10 second window for two
@@ -24,8 +23,8 @@ to trust the result without sharing a secret.
   `localStorage` (no token) stops signed-out visitors from sending that request on every page load.
 - **Authorization** is enforced in the API, per request: a patient reads only themselves, and a doctor
   reads only patients they have a non-cancelled appointment with.
-- **One origin:** the browser calls `/api` on its own origin (Vite proxy in development, the gateway in
-  production), so there is no CORS and the cookie is a plain same-site cookie.
+- **One origin:** the browser calls `/api` on its own origin (Vite proxy in development, a reverse proxy
+  in production), so there is no CORS and the cookie is a plain same-site cookie.
 - Login and sign-up are rate limited per IP.
 
 ## Consequences
@@ -34,7 +33,7 @@ to trust the result without sharing a secret.
   real user refreshes, and both lose access.
 - `SameSite=Lax` plus bearer headers on every other request means the API is not exposed to CSRF.
 - The rate limiter keeps its counters in memory, so it is per process. Running more than one API instance
-  needs a shared store (Redis, already in the plan).
+  needs a shared store such as Redis.
 - Expired refresh-token rows are not purged yet; a scheduled cleanup should be added.
 - Anyone can sign up as a doctor. Verifying doctors is a product decision for later; the access rules
   above already limit what an unverified doctor can see to patients who chose them.
