@@ -49,6 +49,8 @@ reset needs `Authorization: Bearer <access token>`.
 | `POST /appointments` | patient | Request an appointment (`doctorId`, `scheduledAt`, `reason`). `409` if the doctor's slot is taken. |
 | `PATCH /appointments/:id/status` | the doctor, or the patient | Doctor: `confirmed`, `cancelled` or `completed`, following the allowed transitions. Patient: `cancelled` only, until the appointment starts. |
 | `POST /history` | patient | Add a medical record. |
+| `PATCH /history/:id` | the record's patient | Correct the diagnosis or notes. `409` once a doctor has prescribed on it. |
+| `DELETE /history/:id` | the record's patient | Delete the record. `409` once a doctor has prescribed on it. |
 | `POST /history/:id/prescription` | doctor with an appointment | Prescribe on a record (one per record). |
 
 Every response carries `X-Request-Id` (a proxy's id if it sent a sane one) and `Cache-Control: no-store`.

@@ -38,7 +38,8 @@ functions so database rows never leak to the client as they are.
 
 Checked by the API on every request:
 
-- A **patient** reads and writes only their own profile, appointments and medical history.
+- A **patient** reads and writes only their own profile, appointments and medical history. They can
+  correct or delete a record until a doctor prescribes on it; from then on it stays as it is.
 - A **doctor** sees only their own appointments, and only the patients who have a non-cancelled
   appointment with them. They can prescribe only on those patients' records.
 - Anyone else gets `403`.

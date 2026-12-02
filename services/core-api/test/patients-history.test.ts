@@ -31,6 +31,8 @@ describe('every protected route needs a signed-in user', () => {
     ['patch', '/api/appointments/00000000-0000-4000-8000-000000000000/status'],
     ['post', '/api/history'],
     ['post', '/api/history/00000000-0000-4000-8000-000000000000/prescription'],
+    ['patch', '/api/history/00000000-0000-4000-8000-000000000000'],
+    ['delete', '/api/history/00000000-0000-4000-8000-000000000000'],
   ] as const)('%s %s -> 401', async (method, path) => {
     const res = await request(app)[method](path);
     expect(res.status).toBe(401);
@@ -123,6 +125,73 @@ describe('medical history', () => {
     const res = await request(app).get(`/api/patients/${a.id}/history`).set(bearer(b.token));
     expect(res.status).toBe(403);
     expect(JSON.stringify(res.body)).not.toContain('Private diagnosis');
+  });
+});
+
+describe('changing and removing records', () => {
+  const editRecord = (who: Account, id: string, body: Record<string, unknown>) =>
+    request(app).patch(`/api/history/${id}`).set(bearer(who.token)).send(body);
+  const deleteRecord = (who: Account, id: string) => request(app).delete(`/api/history/${id}`).set(bearer(who.token));
+
+  it('lets a patient correct their own record, changing only what is sent', async () => {
+    const patient = await register(app, 'patient');
+    const id = (await addRecord(patient, 'Migrane', 'Hydrate.')).body.record.id as string;
+
+    const fixed = await editRecord(patient, id, { diagnosis: 'Migraine' });
+    expect(fixed.status).toBe(200);
+    expect(fixed.body.record).toMatchObject({ id, diagnosis: 'Migraine', notes: 'Hydrate.' });
+
+    const notes = await editRecord(patient, id, { notes: 'Hydrate. Rest in a dark room.' });
+    expect(notes.body.record).toMatchObject({ diagnosis: 'Migraine', notes: 'Hydrate. Rest in a dark room.' });
+  });
+
+  it('lets a patient delete their own record', async () => {
+    const patient = await register(app, 'patient');
+    const id = (await addRecord(patient)).body.record.id as string;
+
+    expect((await deleteRecord(patient, id)).status).toBe(204);
+    const history = await request(app).get(`/api/patients/${patient.id}/history`).set(bearer(patient.token));
+    expect(history.body.records).toEqual([]);
+  });
+
+  it('keeps a record as it is once a doctor has prescribed on it', async () => {
+    const [patient, doctor] = [await register(app, 'patient'), await register(app, 'doctor')];
+    await book(app, patient, doctor.id, inDays(3));
+    const id = (await addRecord(patient)).body.record.id as string;
+    await prescribe(doctor, id).then((r) => expect(r.status).toBe(201));
+
+    const edit = await editRecord(patient, id, { diagnosis: 'Something else' });
+    expect(edit.status).toBe(409);
+    expect(edit.body.error.code).toBe('record_has_prescription');
+    const remove = await deleteRecord(patient, id);
+    expect(remove.status).toBe(409);
+    expect(remove.body.error.code).toBe('record_has_prescription');
+
+    const kept = await prisma.medicalHistory.findUniqueOrThrow({ where: { id }, include: { prescription: true } });
+    expect(kept.diagnosis).toBe('Hypertension (Stage 1)');
+    expect(kept.prescription).not.toBeNull();
+  });
+
+  it("lets nobody else change or delete a patient's record", async () => {
+    const [patient, other, doctor] = [await register(app, 'patient'), await register(app, 'patient'), await register(app, 'doctor')];
+    await book(app, patient, doctor.id, inDays(3));
+    const id = (await addRecord(patient)).body.record.id as string;
+
+    expect((await editRecord(other, id, { diagnosis: 'x' })).status).toBe(404); // not revealed
+    expect((await deleteRecord(other, id)).status).toBe(404);
+    expect((await editRecord(doctor, id, { diagnosis: 'x' })).status).toBe(403);
+    expect((await deleteRecord(doctor, id)).status).toBe(403);
+    expect(await prisma.medicalHistory.count()).toBe(1);
+  });
+
+  it('validates input and ids', async () => {
+    const patient = await register(app, 'patient');
+    const id = (await addRecord(patient)).body.record.id as string;
+
+    expect((await editRecord(patient, id, { diagnosis: '  ' })).status).toBe(400);
+    expect((await editRecord(patient, id, { notes: 'x'.repeat(5001) })).status).toBe(400);
+    expect((await editRecord(patient, 'abc', { diagnosis: 'x' })).status).toBe(400);
+    expect((await deleteRecord(patient, '00000000-0000-4000-8000-000000000000')).status).toBe(404);
   });
 });
 

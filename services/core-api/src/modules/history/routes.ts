@@ -8,10 +8,18 @@ import { assertCanViewPatient } from '../access.js';
 import { historyDto, historyInclude } from '../dto.js';
 import type { ModuleDeps } from '../types.js';
 
-const recordSchema = z.object({
-  diagnosis: z.string().trim().min(1, 'is required').max(200, 'is too long'),
-  notes: z.string().trim().max(5000, 'is too long').default(''),
-});
+const diagnosis = z.string().trim().min(1, 'is required').max(200, 'is too long');
+const notes = z.string().trim().max(5000, 'is too long');
+const recordSchema = z.object({ diagnosis, notes: notes.default('') });
+const recordUpdateSchema = z.object({ diagnosis: diagnosis.optional(), notes: notes.optional() });
+
+// Why a change to a record touched no row: it is not this patient's (or does not exist), or it is
+// locked because a doctor has prescribed on it.
+async function explainLockedRecord(prisma: ModuleDeps['prisma'], patientId: string, id: string): Promise<never> {
+  const record = await prisma.medicalHistory.findFirst({ where: { id, patientId }, select: { id: true } });
+  if (!record) throw new HttpError(404, 'not_found', 'Record not found.');
+  throw new HttpError(409, 'record_has_prescription', 'A doctor has prescribed on this record, so it can no longer be changed.');
+}
 
 const prescriptionSchema = z.object({
   drug: z.string().trim().min(1, 'is required').max(120, 'is too long'),
@@ -32,6 +40,36 @@ export function historyRouter({ prisma, tokens }: ModuleDeps): Router {
       include: historyInclude,
     });
     res.status(201).json({ record: historyDto(record) });
+  });
+
+  // A patient can correct or remove their own record until a doctor prescribes on it. After that the
+  // record belongs with the prescription and stays as it is. Both conditions (own record, no prescription)
+  // are part of the write's WHERE clause instead of a separate read before it.
+  router.patch('/:id', requireRole('patient'), async (req, res) => {
+    const { id } = parse(idParam, req.params);
+    const input = parse(recordUpdateSchema, req.body);
+    const { userId } = caller(req);
+
+    const changed = await prisma.medicalHistory.updateMany({
+      where: { id, patientId: userId, prescription: { is: null } },
+      data: {
+        diagnosis: input.diagnosis,
+        ...(input.notes !== undefined && { notes: input.notes || null }),
+      },
+    });
+    if (changed.count === 0) await explainLockedRecord(prisma, userId, id);
+
+    const record = await prisma.medicalHistory.findUniqueOrThrow({ where: { id }, include: historyInclude });
+    res.json({ record: historyDto(record) });
+  });
+
+  router.delete('/:id', requireRole('patient'), async (req, res) => {
+    const { id } = parse(idParam, req.params);
+    const { userId } = caller(req);
+
+    const removed = await prisma.medicalHistory.deleteMany({ where: { id, patientId: userId, prescription: { is: null } } });
+    if (removed.count === 0) await explainLockedRecord(prisma, userId, id);
+    res.status(204).end();
   });
 
   // A doctor writes the prescription for a record of one of their patients.
