@@ -3,8 +3,8 @@ import { SignJWT, calculateJwkThumbprint, errors, exportJWK, jwtVerify, type JWK
 import type { Role } from '../generated/prisma/enums.js';
 import { HttpError } from '../middleware/errors.js';
 
-// Access tokens: short-lived RS256 JWTs. Other services (the Java payment service later) verify them
-// with the public key published at /.well-known/jwks.json, so they never need the private key.
+// Access tokens: short-lived RS256 JWTs. Anything that needs to check one can use the public key
+// published at /.well-known/jwks.json, so the private key never leaves the API.
 export const ISSUER = 'chronicare-core-api';
 export const AUDIENCE = 'chronicare';
 
@@ -19,7 +19,7 @@ export interface TokenService {
   jwks(): Promise<{ keys: JWK[] }>;
 }
 
-const ROLES: readonly string[] = ['patient', 'doctor', 'admin'];
+const ROLES: readonly string[] = ['patient', 'doctor'];
 
 export async function createTokenService(options: {
   privateKeyPem?: string | undefined;

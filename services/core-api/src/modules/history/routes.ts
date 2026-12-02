@@ -49,7 +49,6 @@ export function historyRouter({ prisma, tokens }: ModuleDeps): Router {
         data: {
           patientId: record.patientId,
           doctorId: doctor.userId,
-          source: 'doctor',
           medicalHistoryId: record.id,
           issuedAt: new Date(),
           items: { create: [{ drugName: input.drug, timing: input.time || null, mealRelation: input.meal }] },

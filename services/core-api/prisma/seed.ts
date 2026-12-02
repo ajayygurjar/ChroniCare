@@ -72,7 +72,6 @@ async function main() {
       data: {
         patientId,
         doctorId,
-        source: 'doctor',
         medicalHistoryId,
         issuedAt: new Date(),
         items: { create: [{ drugName, timing, mealRelation: 'after' }] },

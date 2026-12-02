@@ -74,11 +74,14 @@ describe('referential integrity', () => {
 
   it('deletes a prescription together with its items, with sensible defaults', async () => {
     const [patient, doctor] = [await makeUser(prisma, 'patient'), await makeUser(prisma, 'doctor')];
+    const record = await prisma.medicalHistory.create({
+      data: { patientId: patient.id, createdBy: patient.id, diagnosis: 'Hypertension (Stage 1)' },
+    });
     const prescription = await prisma.prescription.create({
       data: {
         patientId: patient.id,
         doctorId: doctor.id,
-        source: 'doctor',
+        medicalHistoryId: record.id,
         items: { create: [{ drugName: 'Amlodipine', strength: '5 mg', frequency: 'once daily' }] },
       },
       include: { items: true },
@@ -89,20 +92,10 @@ describe('referential integrity', () => {
     expect(await prisma.prescriptionItem.count()).toBe(0);
   });
 
-  it('stores structured OCR output as JSON with a bounded confidence', async () => {
-    const patient = await makeUser(prisma, 'patient');
-    const upload = await prisma.prescriptionUpload.create({
-      data: {
-        patientId: patient.id,
-        objectKey: `uploads/${patient.id}/abc`,
-        mimeType: 'image/jpeg',
-        sizeBytes: 123_456,
-        extracted: { items: [{ drug: 'Paracetamol', strength: '650 mg' }] },
-        confidence: 0.873,
-      },
-    });
-    expect(upload.status).toBe('queued');
-    expect(upload.extracted).toEqual({ items: [{ drug: 'Paracetamol', strength: '650 mg' }] });
-    expect(upload.confidence?.toString()).toBe('0.873');
+  it('refuses a prescription that is not attached to a medical-history record', async () => {
+    const [patient, doctor] = [await makeUser(prisma, 'patient'), await makeUser(prisma, 'doctor')];
+    await expect(
+      prisma.$executeRaw`INSERT INTO prescriptions (patient_id, doctor_id) VALUES (${patient.id}::uuid, ${doctor.id}::uuid)`,
+    ).rejects.toThrow(/medical_history_id/);
   });
 });

@@ -74,7 +74,7 @@ describe('POST /api/auth/signup', () => {
     expect(res.body.error.message).toMatch(/speciality/);
   });
 
-  it('refuses to create admins or unknown roles', async () => {
+  it('refuses roles other than patient and doctor', async () => {
     const res = await request(app).post('/api/auth/signup').send(signupBody('patient', { role: 'admin' }));
     expect(res.status).toBe(400);
   });
@@ -155,7 +155,7 @@ describe('access tokens', () => {
     expect(res.body.error.code).toBe('token_expired');
   });
 
-  it('publishes a public key that verifies the tokens (how other services will check them)', async () => {
+  it('publishes a public key that verifies the tokens without calling the API', async () => {
     const account = await register(app, 'patient');
     const jwks = await request(app).get('/.well-known/jwks.json');
     expect(jwks.status).toBe(200);

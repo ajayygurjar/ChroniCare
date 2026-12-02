@@ -12,7 +12,7 @@ export function createTestPrisma(): PrismaClient {
 // Empties every table (and only the test database: loadEnv refuses anything else).
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
-    `TRUNCATE TABLE refresh_tokens, prescription_items, prescriptions, prescription_uploads, medical_history,
+    `TRUNCATE TABLE refresh_tokens, prescription_items, prescriptions, medical_history,
        appointments, patient_profiles, doctor_profiles, users RESTART IDENTITY CASCADE`,
   );
 }

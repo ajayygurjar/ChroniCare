@@ -60,7 +60,6 @@ export function userDto(user: UserWithProfiles) {
       ? {
           speciality: doctor.specialization,
           experience: doctor.experienceYears,
-          consultationFeeMinor: doctor.consultationFeeMinor,
         }
       : {}),
   };
@@ -75,7 +74,6 @@ export function doctorSummaryDto(user: UserWithProfiles) {
     lastName: doctor?.lastName ?? '',
     speciality: doctor?.specialization ?? '',
     experience: doctor?.experienceYears ?? 0,
-    consultationFeeMinor: doctor?.consultationFeeMinor ?? 0,
   };
 }
 

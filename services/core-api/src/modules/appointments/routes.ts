@@ -21,7 +21,6 @@ const statusSchema = z.object({ status: z.enum(['confirmed', 'cancelled', 'compl
 
 // What a doctor may do next with an appointment.
 const TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
-  pending_payment: ['cancelled'],
   pending: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'cancelled'],
   completed: [],
