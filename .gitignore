@@ -31,3 +31,7 @@ dist-ssr
 
 # Firebase CLI deploy cache
 .firebase/
+
+# Playwright output (e2e/)
+test-results/
+playwright-report/
