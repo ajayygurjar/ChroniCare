@@ -211,7 +211,7 @@ const SignupForm = ({ onSwitch }) => {
             label="Password"
             name="password"
             autoComplete="new-password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             value={formData.password}
             onChange={handleChange}
             error={errors.password}
