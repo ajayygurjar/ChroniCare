@@ -110,6 +110,12 @@ PostgreSQL. Reasoning: [../../docs/adr/0002-postgresql.md](../../docs/adr/0002-p
 After changing the schema: `npm run db:migrate -- --name what_changed`, review the generated SQL, commit it.
 Never edit a migration that has been applied; add a new one.
 
+## Package overrides
+
+`overrides` in `package.json` picks safe versions of `effect` and `mysql2`. The API does not use them
+directly: the Prisma command-line tool installs them, and the versions it asks for have known security
+problems. Remove the block once a newer Prisma 7 installs fixed versions by itself (`npm audit` shows it).
+
 ## Docker
 
 ```bash
